@@ -3,6 +3,7 @@
 from functools import lru_cache
 
 import numpy as np
+import pyarrow as pa
 import pyarrow.parquet as pq
 from scipy.spatial import cKDTree
 
@@ -28,9 +29,24 @@ def polygon_contains(corners, ra, dec, margin_arcsec=0):
             & (denominator > 0).all(axis=-1))
 
 
+BASE = "spherex_exposures_d456_dr1_qr3.parquet"
+# Exposures published after the challenge snapshot (pipelines/refresh_index.py); the base stays frozen.
+UPDATE = "spherex_exposures_update.parquet"
+
+
 class ExposureIndex:
     def __init__(self, path=None):
-        self.table = pq.read_table(path or INDEX_DIR / "spherex_exposures_d456_dr1_qr3.parquet")
+        table = pq.read_table(path or INDEX_DIR / BASE)
+        if path is None and (INDEX_DIR / UPDATE).is_file():
+            update = pq.read_table(INDEX_DIR / UPDATE)
+            columns = {}
+            for name in table.column_names:
+                a, b = table[name], update[name]
+                if pa.types.is_dictionary(a.type):
+                    a, b = a.cast(pa.string()), b.cast(pa.string())
+                columns[name] = pa.chunked_array(a.chunks + b.chunks)
+            table = pa.table(columns)
+        self.table = table
         self.corners = np.column_stack([self.table[f"c{i}"].to_numpy() for i in range(8)]).reshape(-1, 4, 2)
         centers = unit_vectors(self.corners[..., 0], self.corners[..., 1]).mean(axis=1)
         centers /= np.linalg.norm(centers, axis=1)[:, None]

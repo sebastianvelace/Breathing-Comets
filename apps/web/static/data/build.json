@@ -1,8 +1,8 @@
 {
- "generated": "2026-11-15T02:12Z",
+ "generated": "2026-12-05T17:56Z",
  "generator": "pipelines/build_info.py",
  "git": {
-  "commit": "56512f86d5d339075db65ace426b0a9482c04f3f",
+  "commit": "8bc47f893b0cf9030677ccef4c018937caac7a1f",
   "note": "commit that was HEAD when this file was generated; the file itself is committed afterwards"
  },
  "data_version": {
@@ -15,9 +15,13 @@
   "spectral_wcs": "cal-swcs-v5-2026-191"
  },
  "exposure_index": {
-  "rows_d4_d6": 809593,
+  "rows_d4_d6": 841783,
   "file": "data/spherex_exposures_d456_dr1_qr3.parquet",
-  "s3_keys": 1630148
+  "s3_keys": 1694787,
+  "base_rows": 809593,
+  "update_rows": 32190,
+  "update_file": "data/spherex_exposures_update.parquet",
+  "last_exposure_mjd": 61339.003405
  },
  "channels": {
   "n": 102,

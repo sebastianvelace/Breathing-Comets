@@ -20,16 +20,30 @@ def _load_keys():
         return z["ids"], z["code"], [str(x) for x in z["dirs"]]
 
 
+@lru_cache(maxsize=1)
+def _load_update_keys():
+    """Keys published after the challenge snapshot (pipelines/refresh_index.py), if present."""
+    path = INDEX_DIR / "spherex_s3_keys_update.npz"
+    if not path.is_file():
+        return np.array([], dtype="S20"), np.array([], dtype=np.int16), []
+    with np.load(path, allow_pickle=False) as z:
+        return z["ids"], z["code"], [str(x) for x in z["dirs"]]
+
+
+def _find(keys, q):
+    ids, code, dirs = keys
+    i = int(np.searchsorted(ids, q))
+    return dirs[code[i]] if i < len(ids) and ids[i] == q else None
+
+
 def s3_key(obs_id, det):
-    ids, code, dirs = _load_keys()
     detector = int(str(det)[-1])
     if detector not in range(1, 7):
         raise ValueError("Detector must be between 1 and 6")
     q = f"{obs_id}D{detector}".encode()
-    i = int(np.searchsorted(ids, q))
-    if i == len(ids) or ids[i] != q:
+    directory = _find(_load_keys(), q) or _find(_load_update_keys(), q)
+    if directory is None:
         raise KeyError(f"No canonical S3 key for {obs_id} D{detector}")
-    directory = dirs[code[i]]
     return f"{directory}/{detector}/level2_{obs_id}D{detector}_spx_{directory.rsplit('/', 1)[1]}.fits"
 
 
