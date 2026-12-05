@@ -69,6 +69,21 @@ El plan está completo cuando:
 
 ---
 
+## 2.5. Fase 0.5: honestidad científica (antes de la semana 1)
+
+Correcciones urgentes derivadas de auditoría externa; cada punto lleva su prueba:
+
+| # | Problema detectado | Corrección | Estado |
+|---|---|---|---|
+| 0.5.1 | `3I/ATLAS` se muestra en verde como "acuerdo" mezclando el valor preliminar (`0,94×10²⁷ s⁻¹`, `arXiv:2508.15469`) y el actualizado (`1,6×10²⁷ ±10% s⁻¹`, `arXiv:2512.07318`), cuando la app mide `1,17×10²⁷ s⁻¹` (~27 % por debajo). | Mostrar cada referencia por separado, marcar tensión frente al valor actualizado y cuantificar la contribución del factor `g` (`2,6×10⁻³` vs `2,86×10⁻³ s⁻¹`, ~9 % en `Q`). | Pendiente |
+| 0.5.2 | `29P` se compara solo con radio de 2007–2021 (`Bockelée-Morvan et al. 2022`, `doi:10.1051/0004-6361/202243241`) y `Festou et al. 2001`, que no son simultáneos, y su ajuste tiene `χ²ᵣ = 127,3 > 50` por encima del umbral propio. | Agregar JWST (`Faggi et al. 2024`, `doi:10.1038/s41550-024-02319-3`, CO y CO₂), separar referencias y marcar no simultaneidad y `χ²ᵣ > 50`. | Pendiente |
+| 0.5.3 | `235P` (`S/N_phys = 1,69`, `n_core = 0`), `C/2025 Q3` (`n_core = 0`) y `C/2014 UN271` (a 15 au) figuran como `detected`. | Auditar el umbral `S/N` y cobertura de núcleo, documentar la regla en `/method` y presentar propuesta con números al dueño antes de cambiar estados publicados. | Pendiente |
+| 0.5.4 | Grados de libertad del ajuste de CO₂ (`N − 4` vs parámetros libres reales de perfil) y extrapolación de `v = 0,85 r_h^-0,5 km/s` en cometas lejanos. | Revisar y corregir grados de libertad en `spxcore/comets.py` con prueba unitaria; documentar suposiciones en `/method`. | Pendiente |
+| 0.5.5 | El aviso de privacidad niega analítica mientras existe Cloudflare Web Analytics y envío del objetivo consultado al servidor. | Minimizar registro en API/visor y declarar honestamente en `/privacy` y `/es/privacy` qué telemetría y consultas procesa el sitio. | Pendiente |
+| 0.5.6 | Buscar `"1P/Halley"` o `"46P/Wirtanen"` falla como ambiguo en SBDB aunque `"1P"` y `"46P"` funcionan. | Normalizar designación + nombre en `spxcore/known.py` manteniendo seguridad ante fragmentos (`240P` vs `240P-B`) y cubrir varios formatos con pruebas. | Pendiente |
+
+---
+
 ## 3. Fase 1: medir la precisión (el centro del plan)
 
 Cada experimento vive en `experiments/<nombre>.py` y escribe
