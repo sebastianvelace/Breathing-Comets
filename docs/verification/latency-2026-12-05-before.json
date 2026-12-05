@@ -1,0 +1,666 @@
+{
+ "generated": "2026-12-05T18:00:11+00:00",
+ "api": "https://api.breathingcomets.org/v1",
+ "seed": 20261206,
+ "detector": 4,
+ "fields": 30,
+ "stack_cold_s": {
+  "n": 30,
+  "p50": 2.599,
+  "p95": 5.14,
+  "max": 11.036,
+  "mean": 3.064
+ },
+ "stack_warm_s": {
+  "n": 30,
+  "p50": 0.08,
+  "p95": 0.109,
+  "max": 0.152,
+  "mean": 0.082
+ },
+ "stack_outcomes": {
+  "200": 30
+ },
+ "spectrum_first_s": {
+  "n": 6,
+  "p50": 17.554,
+  "p95": 24.223,
+  "max": 24.223,
+  "mean": 18.153
+ },
+ "spectrum_repeat_s": {
+  "n": 6,
+  "p50": 15.877,
+  "p95": 18.061,
+  "max": 18.061,
+  "mean": 15.663
+ },
+ "stacks": [
+  {
+   "ra": 306.77913,
+   "dec": 73.73912,
+   "cold": {
+    "s": 3.008,
+    "status": 200,
+    "error": null,
+    "bytes": 2607800
+   },
+   "warm": {
+    "s": 0.093,
+    "status": 200,
+    "error": null,
+    "bytes": 2607800
+   }
+  },
+  {
+   "ra": 92.98376,
+   "dec": -54.62763,
+   "cold": {
+    "s": 5.14,
+    "status": 200,
+    "error": null,
+    "bytes": 2608240
+   },
+   "warm": {
+    "s": 0.065,
+    "status": 200,
+    "error": null,
+    "bytes": 2608240
+   }
+  },
+  {
+   "ra": 293.79848,
+   "dec": 33.51812,
+   "cold": {
+    "s": 2.1,
+    "status": 200,
+    "error": null,
+    "bytes": 2607688
+   },
+   "warm": {
+    "s": 0.152,
+    "status": 200,
+    "error": null,
+    "bytes": 2607688
+   }
+  },
+  {
+   "ra": 54.13196,
+   "dec": -49.54952,
+   "cold": {
+    "s": 3.114,
+    "status": 200,
+    "error": null,
+    "bytes": 2607696
+   },
+   "warm": {
+    "s": 0.065,
+    "status": 200,
+    "error": null,
+    "bytes": 2607696
+   }
+  },
+  {
+   "ra": 98.30888,
+   "dec": 0.32922,
+   "cold": {
+    "s": 2.586,
+    "status": 200,
+    "error": null,
+    "bytes": 2607720
+   },
+   "warm": {
+    "s": 0.084,
+    "status": 200,
+    "error": null,
+    "bytes": 2607720
+   }
+  },
+  {
+   "ra": 269.10433,
+   "dec": -10.10456,
+   "cold": {
+    "s": 2.409,
+    "status": 200,
+    "error": null,
+    "bytes": 2607568
+   },
+   "warm": {
+    "s": 0.08,
+    "status": 200,
+    "error": null,
+    "bytes": 2607568
+   }
+  },
+  {
+   "ra": 285.71031,
+   "dec": -34.07774,
+   "cold": {
+    "s": 2.208,
+    "status": 200,
+    "error": null,
+    "bytes": 2607576
+   },
+   "warm": {
+    "s": 0.082,
+    "status": 200,
+    "error": null,
+    "bytes": 2607576
+   }
+  },
+  {
+   "ra": 85.44049,
+   "dec": 7.50878,
+   "cold": {
+    "s": 2.246,
+    "status": 200,
+    "error": null,
+    "bytes": 2607472
+   },
+   "warm": {
+    "s": 0.067,
+    "status": 200,
+    "error": null,
+    "bytes": 2607472
+   }
+  },
+  {
+   "ra": 280.02158,
+   "dec": -62.05556,
+   "cold": {
+    "s": 2.584,
+    "status": 200,
+    "error": null,
+    "bytes": 2607720
+   },
+   "warm": {
+    "s": 0.079,
+    "status": 200,
+    "error": null,
+    "bytes": 2607720
+   }
+  },
+  {
+   "ra": 88.55428,
+   "dec": 41.76933,
+   "cold": {
+    "s": 2.307,
+    "status": 200,
+    "error": null,
+    "bytes": 2607440
+   },
+   "warm": {
+    "s": 0.066,
+    "status": 200,
+    "error": null,
+    "bytes": 2607440
+   }
+  },
+  {
+   "ra": 35.51449,
+   "dec": -51.67722,
+   "cold": {
+    "s": 2.635,
+    "status": 200,
+    "error": null,
+    "bytes": 2607440
+   },
+   "warm": {
+    "s": 0.093,
+    "status": 200,
+    "error": null,
+    "bytes": 2607440
+   }
+  },
+  {
+   "ra": 259.33765,
+   "dec": 19.43768,
+   "cold": {
+    "s": 2.43,
+    "status": 200,
+    "error": null,
+    "bytes": 2607464
+   },
+   "warm": {
+    "s": 0.08,
+    "status": 200,
+    "error": null,
+    "bytes": 2607464
+   }
+  },
+  {
+   "ra": 103.64682,
+   "dec": -70.6848,
+   "cold": {
+    "s": 4.777,
+    "status": 200,
+    "error": null,
+    "bytes": 2608528
+   },
+   "warm": {
+    "s": 0.083,
+    "status": 200,
+    "error": null,
+    "bytes": 2608528
+   }
+  },
+  {
+   "ra": 330.71904,
+   "dec": -6.7254,
+   "cold": {
+    "s": 2.338,
+    "status": 200,
+    "error": null,
+    "bytes": 2607536
+   },
+   "warm": {
+    "s": 0.066,
+    "status": 200,
+    "error": null,
+    "bytes": 2607536
+   }
+  },
+  {
+   "ra": 257.88604,
+   "dec": -15.2147,
+   "cold": {
+    "s": 2.231,
+    "status": 200,
+    "error": null,
+    "bytes": 2607544
+   },
+   "warm": {
+    "s": 0.082,
+    "status": 200,
+    "error": null,
+    "bytes": 2607544
+   }
+  },
+  {
+   "ra": 267.57696,
+   "dec": 29.34051,
+   "cold": {
+    "s": 2.868,
+    "status": 200,
+    "error": null,
+    "bytes": 2607424
+   },
+   "warm": {
+    "s": 0.085,
+    "status": 200,
+    "error": null,
+    "bytes": 2607424
+   }
+  },
+  {
+   "ra": 206.57089,
+   "dec": -29.17572,
+   "cold": {
+    "s": 2.766,
+    "status": 200,
+    "error": null,
+    "bytes": 2607592
+   },
+   "warm": {
+    "s": 0.07,
+    "status": 200,
+    "error": null,
+    "bytes": 2607592
+   }
+  },
+  {
+   "ra": 28.2152,
+   "dec": 42.22879,
+   "cold": {
+    "s": 2.812,
+    "status": 200,
+    "error": null,
+    "bytes": 2607856
+   },
+   "warm": {
+    "s": 0.107,
+    "status": 200,
+    "error": null,
+    "bytes": 2607856
+   }
+  },
+  {
+   "ra": 154.82748,
+   "dec": -24.8129,
+   "cold": {
+    "s": 2.814,
+    "status": 200,
+    "error": null,
+    "bytes": 2608112
+   },
+   "warm": {
+    "s": 0.068,
+    "status": 200,
+    "error": null,
+    "bytes": 2608112
+   }
+  },
+  {
+   "ra": 314.24032,
+   "dec": 35.10002,
+   "cold": {
+    "s": 2.338,
+    "status": 200,
+    "error": null,
+    "bytes": 2607632
+   },
+   "warm": {
+    "s": 0.07,
+    "status": 200,
+    "error": null,
+    "bytes": 2607632
+   }
+  },
+  {
+   "ra": 154.94166,
+   "dec": 18.16875,
+   "cold": {
+    "s": 2.516,
+    "status": 200,
+    "error": null,
+    "bytes": 2607464
+   },
+   "warm": {
+    "s": 0.095,
+    "status": 200,
+    "error": null,
+    "bytes": 2607464
+   }
+  },
+  {
+   "ra": 264.25057,
+   "dec": 24.99183,
+   "cold": {
+    "s": 2.599,
+    "status": 200,
+    "error": null,
+    "bytes": 2607368
+   },
+   "warm": {
+    "s": 0.067,
+    "status": 200,
+    "error": null,
+    "bytes": 2607368
+   }
+  },
+  {
+   "ra": 137.86136,
+   "dec": -46.46226,
+   "cold": {
+    "s": 3.171,
+    "status": 200,
+    "error": null,
+    "bytes": 2607992
+   },
+   "warm": {
+    "s": 0.072,
+    "status": 200,
+    "error": null,
+    "bytes": 2607992
+   }
+  },
+  {
+   "ra": 91.15309,
+   "dec": 51.57568,
+   "cold": {
+    "s": 2.585,
+    "status": 200,
+    "error": null,
+    "bytes": 2607576
+   },
+   "warm": {
+    "s": 0.068,
+    "status": 200,
+    "error": null,
+    "bytes": 2607576
+   }
+  },
+  {
+   "ra": 262.60052,
+   "dec": 58.6858,
+   "cold": {
+    "s": 11.036,
+    "status": 200,
+    "error": null,
+    "bytes": 2608504
+   },
+   "warm": {
+    "s": 0.098,
+    "status": 200,
+    "error": null,
+    "bytes": 2608504
+   }
+  },
+  {
+   "ra": 218.96488,
+   "dec": -11.21719,
+   "cold": {
+    "s": 2.463,
+    "status": 200,
+    "error": null,
+    "bytes": 2607472
+   },
+   "warm": {
+    "s": 0.068,
+    "status": 200,
+    "error": null,
+    "bytes": 2607472
+   }
+  },
+  {
+   "ra": 135.68001,
+   "dec": -44.62555,
+   "cold": {
+    "s": 2.716,
+    "status": 200,
+    "error": null,
+    "bytes": 2608160
+   },
+   "warm": {
+    "s": 0.109,
+    "status": 200,
+    "error": null,
+    "bytes": 2608160
+   }
+  },
+  {
+   "ra": 59.5963,
+   "dec": -49.72888,
+   "cold": {
+    "s": 2.778,
+    "status": 200,
+    "error": null,
+    "bytes": 2607664
+   },
+   "warm": {
+    "s": 0.085,
+    "status": 200,
+    "error": null,
+    "bytes": 2607664
+   }
+  },
+  {
+   "ra": 141.00949,
+   "dec": -83.65207,
+   "cold": {
+    "s": 3.574,
+    "status": 200,
+    "error": null,
+    "bytes": 2608024
+   },
+   "warm": {
+    "s": 0.087,
+    "status": 200,
+    "error": null,
+    "bytes": 2608024
+   }
+  },
+  {
+   "ra": 313.10001,
+   "dec": -57.70639,
+   "cold": {
+    "s": 2.772,
+    "status": 200,
+    "error": null,
+    "bytes": 2607528
+   },
+   "warm": {
+    "s": 0.071,
+    "status": 200,
+    "error": null,
+    "bytes": 2607528
+   }
+  }
+ ],
+ "spectra": [
+  {
+   "ra": 306.77913,
+   "dec": 73.73912,
+   "first": {
+    "s": 14.651,
+    "status": 200,
+    "error": null,
+    "bytes": 142764,
+    "points": 365,
+    "rejected": 52,
+    "saturated": 0,
+    "gaia_warning": true
+   },
+   "repeat": {
+    "s": 16.502,
+    "status": 200,
+    "error": null,
+    "bytes": 142764,
+    "points": 365,
+    "rejected": 52,
+    "saturated": 0,
+    "gaia_warning": true
+   }
+  },
+  {
+   "ra": 92.98376,
+   "dec": -54.62763,
+   "first": {
+    "s": 19.585,
+    "status": 200,
+    "error": null,
+    "bytes": 165242,
+    "points": 423,
+    "rejected": 57,
+    "saturated": 2,
+    "gaia_warning": true
+   },
+   "repeat": {
+    "s": 14.962,
+    "status": 200,
+    "error": null,
+    "bytes": 165242,
+    "points": 423,
+    "rejected": 57,
+    "saturated": 2,
+    "gaia_warning": true
+   }
+  },
+  {
+   "ra": 293.79848,
+   "dec": 33.51812,
+   "first": {
+    "s": 14.245,
+    "status": 200,
+    "error": null,
+    "bytes": 142299,
+    "points": 375,
+    "rejected": 26,
+    "saturated": 6,
+    "gaia_warning": true
+   },
+   "repeat": {
+    "s": 16.382,
+    "status": 200,
+    "error": null,
+    "bytes": 142299,
+    "points": 375,
+    "rejected": 26,
+    "saturated": 6,
+    "gaia_warning": true
+   }
+  },
+  {
+   "ra": 54.13196,
+   "dec": -49.54952,
+   "first": {
+    "s": 18.659,
+    "status": 200,
+    "error": null,
+    "bytes": 163964,
+    "points": 436,
+    "rejected": 14,
+    "saturated": 2,
+    "gaia_warning": true
+   },
+   "repeat": {
+    "s": 18.061,
+    "status": 200,
+    "error": null,
+    "bytes": 163964,
+    "points": 436,
+    "rejected": 14,
+    "saturated": 2,
+    "gaia_warning": true
+   }
+  },
+  {
+   "ra": 98.30888,
+   "dec": 0.32922,
+   "first": {
+    "s": 17.554,
+    "status": 200,
+    "error": null,
+    "bytes": 144437,
+    "points": 376,
+    "rejected": 37,
+    "saturated": 2,
+    "gaia_warning": true
+   },
+   "repeat": {
+    "s": 15.877,
+    "status": 200,
+    "error": null,
+    "bytes": 144437,
+    "points": 376,
+    "rejected": 37,
+    "saturated": 2,
+    "gaia_warning": true
+   }
+  },
+  {
+   "ra": 269.10433,
+   "dec": -10.10456,
+   "first": {
+    "s": 24.223,
+    "status": 200,
+    "error": null,
+    "bytes": 125743,
+    "points": 336,
+    "rejected": 13,
+    "saturated": 4,
+    "gaia_warning": true
+   },
+   "repeat": {
+    "s": 12.194,
+    "status": 200,
+    "error": null,
+    "bytes": 125743,
+    "points": 336,
+    "rejected": 13,
+    "saturated": 4,
+    "gaia_warning": true
+   }
+  }
+ ]
+}

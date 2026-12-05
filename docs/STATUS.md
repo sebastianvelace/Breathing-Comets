@@ -452,3 +452,17 @@ Weighted total **75%** of the planned build (72.2 / 96); **83%** counting only t
   `docs/verification/legal-production-e2e.txt`. These pages are general information written for
   the project, not legal advice.
 - README now has a screenshot gallery from production (`docs/media/`).
+
+## Post-challenge phase 0 (2026-12-05)
+
+Plan: [PLAN.md](PLAN.md). Baseline before this work: `verification/post-challenge-baseline-2026-12-05.md`.
+
+- **Spectrum cache.** Spectra were cached only with zero rejected exposures, so almost none were. They are now cached unless a rejection is transient (network or storage) or Gaia was unavailable. Local API: GJ 436 (8 edge rejections) 25.3 s, then 0.007 s.
+- **Gaia mirror.** ARI Heidelberg now serves only Gaia DR4 (`Unknown table "gaiadr3.gaia_source"`), so the production fallback was broken; ESA returned 503 on 5 Dec. Replaced by GAVO `gaia.dr3lite`: in a 0.05° test cone it returned the same 222 sources as ESA, with identical positions and proper motions within 0.001 mas/yr. Fallback budget 15 s (GAVO answered in 8.9 s during the ESA outage).
+- **Resolver message.** Unknown names now read "No object with this name in SIMBAD, Sesame or JPL SBDB".
+- **Spectrum explanations.** Rejections are grouped by reason; a mostly saturated spectrum is flagged; the wavelength axis is fixed to 0.7–5.1 µm.
+- **Test hygiene.** `pytest` no longer rewrites tracked `build.json` or `comets/index.json`.
+- **Exposure index.** The challenge snapshot stays frozen (pinned by the reference tests). `pipelines/refresh_index.py` adds later exposures from IRSA ObsCore and the S3 listing to `data/spherex_exposures_update.parquet` (+32,190 rows) and `data/spherex_s3_keys_update.npz` (+64,639 keys), through MJD 61339 (2026-10-26). A second run adds nothing. R Dra D1/D4 now reach 2026-10-24; D6 still ends 2026-06-12, so the R Dra baseline failure is a coverage fact.
+- **Latency benchmark.** `experiments/bench_latency.py` (seeded random fields, honours the 30/min rate limit). Production before deployment, seed 20261206, 30 fields on D4: cold stack p50 2.60 s, p95 5.14 s, max 11.04 s; warm stack p50 0.08 s; 6 spectra first p50 17.6 s, repeat p50 15.9 s (not cached). Output: `verification/latency-2026-12-05-before.json`. A first run with seed 20261205 hit the rate limit (15 of 30) before the script waited for Retry-After; it is not used.
+
+API changes (cache, Gaia, resolver, index) take effect after `make deploy-api`; the web changes deploy with the push.

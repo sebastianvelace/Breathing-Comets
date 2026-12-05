@@ -203,7 +203,8 @@ flowchart LR
 ```
 
 **Scientific core (`packages/spxcore`).** Resolves canonical public-S3 keys from an
-index of **809,593 exposures**; reads the physical FITS layout (raw and
+index of **841,783 D4–D6 exposures** (the 809,593 of the challenge snapshot plus
+32,190 published through 26 Oct 2026, added by `pipelines/refresh_index.py`); reads the physical FITS layout (raw and
 RICE-compressed, only the required extensions); uses the full-resolution spectral
 calibration (`cal-swcs-v5`) for all 102 channels (0.753–4.988 µm); reprojects
 north-up cutouts with Astropy/reproject; applies the official flag mask; samples
@@ -255,12 +256,16 @@ designation, CORS for tests, NaN wavelength at saturated pixels, visit-sampling
 edge case, hydration races, stale locale state, Gaia mirror recovery, observer
 parallax) are documented with evidence in [`docs/FINDINGS.md`](docs/FINDINGS.md).
 
+Post-challenge work is planned in [`docs/PLAN.md`](docs/PLAN.md): measured accuracy for
+every number the app shows, then product and documentation.
+
 ## 7. Known limitations
 
 Stated here and on the method page, never hidden:
 
 - **R Draconis D6 coverage** ends 2026-06-12; the internal acceptance target of a
-  September baseline fails and is reported as failing.
+  September baseline fails and is reported as failing. The index refreshed through
+  26 Oct 2026 confirms that the mission has no later D6 exposure of this field.
 - **Cold arbitrary fields** can take longer than the 4 s goal (observed 2–22 s on
   first acquisition); prepared targets and warm fields are fast.
 - **Moving objects** (comets, asteroids) are not tracked inside the Explorer: a

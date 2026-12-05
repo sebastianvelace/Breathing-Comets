@@ -1,232 +1,233 @@
-# Plan de acción después de Space Apps (desde el 5 dic 2026)
+# Plan de acción después de Space Apps
 
-La competencia terminó. Ahora el objetivo es otro: que Breathing Comets sea una
-herramienta que un físico pueda usar y citar. Para eso, cada número que muestra
-la app debe tener una precisión medida, una prueba automática que la proteja y
-una conclusión que se pueda publicar.
-
-Este documento tiene tres partes: lo que medimos hoy (§1), las reglas del plan
-(§2) y el trabajo por fases, cada tarea con su criterio de "terminado" (§3–§7).
+Actualizado el 5 dic 2026. Este documento define **qué va a ser Breathing Comets, qué no va
+a ser y en qué orden se construye**. Cada tarea dice qué archivo cambia, cómo se mide y cuándo
+está terminada.
 
 ---
 
-## 1. Línea base medida el 5 dic 2026
+## 1. Alcance
 
-### 1.1 Pruebas
+### 1.1 Qué es
 
-| Suite | Resultado | Nota |
-|---|---|---|
-| Python sin red (`uv run pytest`) | 202 pasan, 1 falla | Falla `test_r_dra_samples_full_baseline` (la misma de siempre) |
-| Python con red (`-m network`) | 9 / 9 | 23,6 s |
-| Vitest (`npx vitest run tests`) | 58 / 58 | |
-| `npm run check` | 0 errores, 0 advertencias | |
-| E2E contra producción | **73 / 73** | 3,2 min |
+Breathing Comets es un **visor y medidor público de las imágenes de SPHEREx** que responde tres
+preguntas, cada una con una precisión medida y publicada:
 
-### 1.2 Recorrido de un usuario contra producción
-
-| # | Hallazgo | Evidencia | Gravedad |
+| # | Pregunta del usuario | Lo que entrega la app | Cómo se sabe que es confiable |
 |---|---|---|---|
-| H1 | **El espectro casi nunca queda en caché.** La API solo lo guarda si no hubo ninguna exposición rechazada (`if count and not rejected`). Casi todo campo real tiene rechazos por borde de detector, así que cada clic repite 15–26 s de trabajo. | GJ 436: 15,9 s la primera vez y 15,2 s la segunda (8 rechazos). HD 209458: 26,5 s (34 rechazos). | Alta |
-| H2 | **Las estrellas brillantes saturan y la app no lo advierte antes.** El usuario busca Vega o GJ 436 y recibe una imagen bonita y un espectro inservible. | GJ 436: 286 de 304 puntos saturados. HD 209458: 293 de 352. | Alta |
-| H3 | **Un espectro vacío no explica por qué.** En la nebulosa de Orión: "1 measured points · 387 unavailable exposures". El eje x va de 0 a 9 µm, aunque SPHEREx cubre 0,75–5,0 µm. | 354 rechazos son "Insufficient valid pixels" y 33 son "outside the reliable detector interior". La API envía el motivo, pero la UI no lo muestra. | Media |
-| H4 | **Gaia DR3 falla de forma intermitente** (503) y el marcador desaparece. | TRAPPIST-1 y Orión mostraron "Gaia DR3 unavailable — retry". | Media |
-| H5 | **El mensaje de error del resolvedor confunde.** Un nombre inexistente responde "Moving object is unresolved or ambiguous". | `/v1/resolve?q=xyzzy-not-a-star` → 400. | Baja |
-| H6 | **La API ya sigue objetos en movimiento, pero el Explorer no lo usa.** `track` funciona en `/v1/stack`, `/v1/diff` y `/v1/spectrum` con ventanas de hasta 45 días. | 29P seguido: 5,5 s (MJD 61000–61040) y 4,1 s (61150–61190). | Alta (oportunidad) |
-| H7 | **El índice de exposiciones está congelado.** Llega hasta MJD 61308 (25 sep 2026). En R Dra, el detector D6 termina el 12 jun 2026. Si hay datos nuevos, la falla de R Dra se resuelve con datos, sin relajar la prueba. | `/v1/exposures` en R Dra, por detector. | Alta |
-| H8 | **`pytest` modifica archivos versionados** (`apps/web/static/data/build.json` y `comets/index.json`). | `git status` después de correr la suite. | Media |
-| H9 | **No hay integración continua.** Toda la verificación anterior fue manual. | No existe `.github/workflows/`. | Alta |
-| H10 | **Un campo nuevo tarda hoy 2,5–3,0 s**, mejor que los 5–20 s documentados. La muestra es chica y no permite publicar un percentil. | 5 campos al azar en D3. | Info |
+| A | "¿Este punto del cielo cambió?" | Película por fecha, Blink y Diff λ de cualquier campo de 0,05–0,5° | Tasa de falsas alarmas y de recuperación de Diff λ medida (E4) |
+| B | "¿Cuál es el espectro de 0,75–5 µm de esta fuente?" | Fotometría forzada por exposición, con barras de error | Sesgo y dispersión contra 2MASS/WISE, y barras de error calibradas (E1, E2) |
+| C | "¿Qué dice SPHEREx de cometas y asteroides?" | Censo de CO₂ en cometas y diámetros de asteroides cercanos | Inyección y recuperación (E5) y validación ciega (E6) |
 
-### 1.3 Pendientes heredados de las auditorías (docs/FINDINGS.md)
+**Usuarios:**
+- docentes y estudiantes de física;
+- astrónomos aficionados;
+- astrónomos profesionales que quieren una mirada rápida antes de bajar los datos.
 
-- **F2:** no existe una validación cruzada ciega del estimador de diámetros de NEO.
-- **F4:** no hay inyecciones de CO₂ con la misma geometría de cada cometa. Esto afecta a 235P y C/2025 Q3, cuyas detecciones no tienen canales en el núcleo de la banda.
-- **F10:** no hay ajuste convolucionado con la respuesta espectral real ni incertidumbre conjunta.
-- **F3:** la covarianza entre píxeles remuestreados no se representa.
-- **F9:** la fotometría forzada sigue usando movimiento baricéntrico, sin paralaje del observador.
-- **F11:** los generadores de varios resultados (cometas, NEO) no están en el repositorio.
-- **S6:** el H₂O de agosto de 3I/ATLAS sigue retenido.
-- **LCP:** no se volvió a medir después del rediseño.
+### 1.2 Qué NO es (fuera de alcance)
 
----
+- **No reemplaza las herramientas de IRSA ni el catálogo oficial de SPHEREx.** Cuando exista
+  fotometría oficial, la app se compara contra ella y no compite.
+- **No mide fuentes extendidas.** Nebulosas y galaxias se ven, pero no se miden: la fotometría
+  es de fuente puntual.
+- **No agrega temas nuevos** fuera de A, B y C (nada de exoplanetas ni clasificación automática).
+- **No tiene cuentas de usuario,** ni subida de archivos, ni app móvil nativa.
+- **No usa Gaia DR4 todavía.** Se publicó en diciembre de 2026; migrar se decide después de E3.
+- **No tiene CI.** Decidido el 5 dic 2026: las pruebas se corren a mano antes de cada despliegue
+  (§6).
+- **No relaja umbrales.** Si una prueba falla por un hecho de los datos, se documenta y la
+  decisión queda en manos del dueño del proyecto (§7).
 
-## 2. Reglas del plan
+### 1.3 Cuándo termina este plan
 
-1. **Primero la medición, después la frase.** Ningún texto de la app afirma una
-   precisión que no salga de un experimento del §4 con su archivo de resultados.
-2. **Toda conclusión trae su prueba.** Cada experimento deja un script en
-   `experiments/`, una salida en `docs/verification/` y una prueba que falla si el
-   número cambia más de lo tolerado.
-3. **Nunca se relaja un umbral para que una prueba pase.** Si hay que cambiar un
-   umbral, se documenta el motivo y se registra en `FINDINGS.md`.
-4. **Reproducible desde cero.** `make reproduce` debe poder regenerar todos los
-   números públicos desde los FITS de S3, con hashes.
-5. **Primero lo pequeño y verificable.** Cada fase termina con algo desplegado y
-   medido.
+El plan está completo cuando:
+
+1. La página Method y `docs/VALIDATION.md` publican, para A, B y C, un número medido con su
+   script reproducible.
+2. La app avisa **antes** de que el usuario obtenga un resultado inservible: saturación, fuente
+   extendida o un objeto que se mueve.
+3. Existe una nota técnica enviada a *Research Notes of the AAS* con los resultados de B.
 
 ---
 
-## 3. Fase 0: base de ingeniería (1–2 semanas)
+## 2. Fase 0: base de ingeniería (hecha el 5 dic 2026, falta desplegar la API)
 
-Arregla lo que hoy hace lenta o frágil la app, y deja la verificación automática.
+| Tarea | Resultado | Archivos | Estado |
+|---|---|---|---|
+| 0.1 Caché de espectros | Antes, un espectro solo se guardaba si no tenía **ninguna** exposición rechazada, así que casi nunca se guardaba. Ahora se guarda si los rechazos son deterministas (borde, pocos píxeles válidos). No se guarda si hubo un error de red o si faltó Gaia. GJ 436 (8 rechazos de borde): 25,3 s la primera vez y **0,007 s** las siguientes, en la API local. | `packages/spxcore/spxcore/spectrum.py`, `services/api/app/main.py`, prueba en `tests/test_api.py` | Hecho, falta desplegar |
+| 0.2 Gaia robusto | **ARI Heidelberg dejó de servir DR3** (ahora solo tiene DR4), así que el respaldo de producción estaba roto. Además, ESA devolvía 503 el 5 dic. Se reemplazó ARI por GAVO `gaia.dr3lite`: en un cono de prueba devolvió las mismas 222 fuentes que ESA, con posiciones idénticas y movimientos propios iguales dentro de 0,001 mas/año. Presupuesto del respaldo: 15 s. | `packages/spxcore/spxcore/known.py`, `tests/test_gaia_recovery.py` | Hecho, falta desplegar |
+| 0.3 Resolvedor | Un nombre inexistente decía "Moving object is unresolved or ambiguous". Ahora dice "No object with this name in SIMBAD, Sesame or JPL SBDB". | `packages/spxcore/spxcore/known.py` | Hecho, falta desplegar |
+| 0.4 Espectro que se explica | La UI agrupa los rechazos por motivo (pocos píxeles válidos, borde, no se pudo leer). Avisa cuando la mitad o más de los puntos están saturados. El eje queda fijo en 0,7–5,1 µm. | `Explorer.svelte`, `SpectrumPlot.svelte`, `messages/*.json`, prueba en `e2e/polish.spec.ts` | Hecho; se despliega al hacer push |
+| 0.5 Pruebas limpias | `pytest` ya no reescribe `build.json` ni `comets/index.json`: los pipelines aceptan una ruta de salida y las pruebas usan `tmp_path`. | `pipelines/build_info.py`, `pipelines/export_comets.py`, `tests/test_build_info.py`, `tests/test_comets_export.py` | Hecho |
+| 0.6 Índice actualizado | El índice de la competencia (809.593 filas, hasta el 5 oct 2026) queda congelado porque lo fijan las pruebas de referencia. Las exposiciones nuevas van en archivos de actualización que la API carga encima: **+32.190 filas y +64.639 llaves S3**, semanas 2026W41–W43, hasta MJD 61339 (26 oct 2026). Al repetir el script no se agrega nada. | `pipelines/refresh_index.py`, `data/spherex_exposures_update.parquet`, `data/spherex_s3_keys_update.npz`, `spxcore/index.py`, `spxcore/s3.py`, `services/api/Dockerfile` | Hecho, falta desplegar |
+| 0.7 Benchmark de latencia | Script con semilla fija: N campos al azar en la esfera, cada uno pedido en frío y repetido, más espectros. Respeta el límite de 30 peticiones por minuto. Producción antes de la Fase 0 (30 campos, D4): imagen nueva p50 2,6 s, p95 5,1 s, máx. 11,0 s; imagen repetida p50 0,08 s; espectro p50 17,6 s y **espectro repetido p50 15,9 s** (sin caché, confirma 0.1). | `experiments/bench_latency.py`, `docs/verification/latency-*.json` | Hecho |
 
-| Tarea | Qué hacer | Terminado cuando |
-|---|---|---|
-| 0.1 CI | Workflow de GitHub Actions en cada push: `pytest`, `ruff`, `vitest`, `npm run check`, `build` y E2E local. Workflow nocturno: `pytest -m network` y E2E contra producción. | Insignia verde en el README; un fallo nocturno abre un issue. |
-| 0.2 Caché de espectros (H1) | Guardar en caché cuando los rechazos son deterministas (borde, píxeles insuficientes, saturación). No guardar cuando hay errores transitorios (red, S3, Gaia). Agregar un contador de aciertos al log. | La segunda petición de GJ 436 tarda < 0,5 s; prueba de regresión en `tests/test_api.py`. |
-| 0.3 Higiene de pruebas (H8) | Las pruebas escriben en `tmp_path`, nunca en `apps/web/static/data`. | `git status` queda limpio después de `pytest`. |
-| 0.4 Gaia robusto (H4) | Caché persistente por cono, reintento con backoff y un tercer espejo (VizieR I/355). El marcador muestra de qué servicio vino. | 0 fallas de Gaia en 200 campos al azar del benchmark 0.6. |
-| 0.5 Mensajes claros (H3, H5) | El resolvedor distingue "nombre desconocido" de "objeto móvil ambiguo". El espectro agrupa los rechazos por motivo ("354 sin píxeles válidos: nebulosa brillante o saturación"). El eje x se fija en 0,7–5,1 µm. | Pruebas E2E para un campo de Orión y un nombre inexistente. |
-| 0.6 Benchmark reproducible (H10) | `experiments/bench_latency.py`: 200 campos al azar (semilla fija) y 50 espectros. Registra p50, p95 y p99 en frío y en caché, más la tasa de error por servicio. | `docs/verification/latency-YYYY-MM-DD.json`; README y Method citan el percentil medido. |
-| 0.7 Actualizar el índice (H7) | Reconstruir el índice con las publicaciones de SPHEREx posteriores a sep 2026 y volver a precomputar R Dra. | `test_r_dra_samples_full_baseline` pasa sin tocar la aserción, o queda documentado que todavía no hay datos. |
+**Hallazgo de la Fase 0 sobre R Dra:** con el índice actualizado, los detectores D1 y D4 en
+R Dra llegan hasta el 24 oct 2026, pero **D6 sigue terminando el 12 jun 2026**. La prueba
+`test_r_dra_samples_full_baseline` pide D6 en septiembre, y la misión no observó ese campo con
+ese detector después de junio. No es un error de la app: es la cobertura real. La decisión está
+en §7.
+
+**Para cerrar la Fase 0:** desplegar la API (`make deploy-api`) y repetir el benchmark después
+del despliegue, con una semilla nueva, para comparar con la medición previa.
 
 ---
 
-## 4. Fase 1: rigor científico (4–8 semanas)
+## 3. Fase 1: medir la precisión (el centro del plan)
 
-Cada experimento responde una pregunta concreta, tiene un criterio de éxito
-fijado antes de correrlo y produce una conclusión que se pueda reutilizar.
+Cada experimento vive en `experiments/<nombre>.py` y escribe
+`docs/verification/<nombre>-<fecha>.json`. Los criterios de éxito se fijan **antes** de correr
+el experimento. Los experimentos grandes corren contra una **API local**: la de producción
+permite 30 peticiones por minuto y no debe saturarse.
 
-### E1. ¿Qué tan exacta es la fotometría de un clic?
+### E1. Precisión del espectro de un clic (responde B) — prioridad 1
 
-- **Pregunta:** ¿cuál es el sesgo y la dispersión del espectro de un clic
-  comparado con 2MASS J/H/Ks y WISE W1/W2, según el brillo, el color y la densidad
-  de estrellas del campo?
-- **Muestra:** unas 1000 estrellas estratificadas por Ks (6–15), por color J−Ks,
-  por latitud galáctica (|b| < 10° y > 30°) y por densidad de vecinos Gaia.
-  Excluye variables conocidas (Gaia DR3 `phot_variable_flag`) y binarias cercanas.
-- **Método:** fotometría sintética convolucionada con la respuesta real de cada
-  canal (esto también cierra F6/F10), sin evaluar la ley de potencia en un solo λ.
-- **Entregables:** curva de sesgo y dispersión contra Ks; magnitud de inicio de la
-  saturación por detector; tabla "precisión por fuente".
-- **Conclusión útil:** "Para Ks entre X e Y, el espectro de un clic reproduce
-  2MASS con un sesgo de A % y una dispersión de B %." La UI lo usa para advertir
-  antes del clic (H2).
+- **Muestra:** 300 estrellas de 2MASS PSC (consulta TAP a IRSA):
+  - calidad `ph_qual = 'AAA'`;
+  - sin vecina 2MASS a menos de 20″ que tenga Ks menor que la estrella + 3;
+  - tres rangos de Ks: 8–10, 10–12 y 12–14 (100 estrellas cada uno);
+  - mitad a |b| > 20° y mitad a |b| < 10°;
+  - sin variables de Gaia DR3 (`phot_variable_flag`).
+- **Medición:**
+  - espectro de un clic en la API local;
+  - fotometría sintética J, H y Ks integrando el espectro con las curvas de respuesta 2MASS;
+  - W1 solo donde la cobertura de SPHEREx llega al borde de la banda.
+- **Salidas:**
+  - mediana y dispersión robusta (MAD) del cociente SPHEREx/2MASS por banda y por rango de Ks;
+  - fracción de puntos saturados en función de Ks, por detector;
+  - la magnitud Ks a la que la mitad de los puntos satura, que alimenta el aviso 2.2.
+- **Éxito:** |mediana − 1| < 3 % en J, H y Ks para Ks 10–14 a |b| > 20°. Si no se cumple, se
+  publica el sesgo medido y la app lo declara.
+- **Costo:** unos 20 s por espectro × 300 ≈ 2 h de API local.
 
-### E2. ¿Están bien calibradas las barras de error?
+### E2. ¿Son honestas las barras de error? (responde B) — prioridad 1
 
-- **Muestra:** las mismas estrellas de E1, sin las variables.
-- **Método:** distribución de *pulls* (x − media) / σ entre visitas repetidas, por
-  detector y por brillo. Medir la covarianza entre píxeles vecinos (F3) con campos
-  vacíos.
-- **Éxito:** la desviación estándar de los pulls queda entre 0,9 y 1,1. Si no,
-  se publica un factor de corrección por detector y se aplica en la API.
+- **Muestra:** las estrellas de E1 que no están saturadas.
+- **Medición:**
+  - entre exposiciones de un mismo canal (|Δλ| < ancho de banda), *pull* =
+    (fᵢ − mediana)/σᵢ;
+  - desviación estándar robusta de los pulls por detector y por rango de brillo.
+- **Éxito:** desviación de los pulls entre 0,9 y 1,1. Si no se cumple, se publica un factor de
+  corrección por detector y se aplica en `spectrum.py`.
 
-### E3. ¿Dónde está realmente la estrella?
+### E5. CO₂ de cometas con incertidumbre honesta (responde C) — prioridad 2
 
-- **Muestra:** 100 estrellas con movimiento propio > 0,5″/año.
-- **Método:** centroide medido en SPHEREx contra Gaia propagado con paralaje del
-  observador. Llevar ese mismo paralaje a la fotometría forzada (cierra F9).
-- **Éxito:** residuo medio < 0,05 px y sin tendencia con la fecha.
+1. **Inyección y recuperación:** para cada cometa del atlas, se inyecta la banda de CO₂ del
+   modelo físico con su misma geometría (r_h, Δ, canales) en sus propias imágenes sin coma.
+   Así se mide el sesgo y la tasa de detección según Q. Cierra F4 (235P y C/2025 Q3 no tienen
+   canales en el núcleo de la banda).
+2. **Ajuste con la respuesta real:** se convoluciona con la respuesta del canal y se obtiene la
+   posterior conjunta de Q, T_rot y v por MCMC. La suposición sobre la velocidad pasa a formar
+   parte del intervalo. Cierra F10.
+3. **H₂O de agosto de 3I/ATLAS:** se vuelve a derivar con el pipeline público o se elimina del
+   sitio. Cierra S6.
 
-### E4. ¿Cuántas falsas alarmas produce Diff λ?
-
-- **Método:** inyectar fuentes variables y móviles sintéticas (con el ePSF real)
-  en 200 campos y medir la recuperación (curva ROC) en función de la amplitud y
-  el S/N. Los mismos campos sin inyección dan la tasa de falsos positivos.
-- **Conclusión útil:** "Diff λ recupera el 90 % de las variaciones mayores a X mJy
-  con una falsa alarma por cada Y campos." Este texto reemplaza la advertencia
-  genérica de "residuos de color".
-
-### E5. Cometas: Q(CO₂) con incertidumbre honesta
-
-- Inyección y recuperación de la banda de CO₂ con la misma geometría de cada
-  cometa del atlas (cierra F4).
-- Ajuste convolucionado con la respuesta del canal y posterior conjunta de Q,
-  T_rot y la velocidad de expansión con MCMC (cierra F10). Q ∝ v deja de ser una
-  nota al pie y pasa a ser parte del intervalo.
-- 3I/ATLAS H₂O (S6): volver a derivarlo con el pipeline público o retirarlo del
-  todo.
-- **Conclusión útil:** el censo de CO₂ con intervalos comparables entre cometas.
-  Es el candidato principal a una nota publicable (§6).
-
-### E6. Asteroides: validación ciega
-
-- Traer al repositorio los generadores de NEO (F11).
-- Validación cruzada ciega en la que el estimador nunca ve el diámetro ni el
-  albedo de NEOWISE (cierra F2).
-- Comparar con diámetros independientes: radar, ocultaciones estelares y
-  misiones espaciales (Eros, Itokawa, Bennu, Ryugu, Didymos).
-- Con el índice actualizado (0.7), ampliar el catálogo de 28 objetos.
-- **Éxito:** el intervalo del 68 % contiene el diámetro independiente en
+- **Requisito:** traer al repositorio los generadores del censo (`research/11_band_physical.py`
+  y afines). Cierra F11.
+- **Éxito:** para S/N ≥ 5, el valor inyectado queda dentro del intervalo del 68 % en
   aproximadamente el 68 % de los casos.
 
-### E7. Variabilidad: de demo a medición
+### E6. Diámetros de asteroides sin hacer trampa (responde C) — prioridad 2
 
-- R Dra (Mira) y RW Aur con la línea de tiempo extendida de 0.7.
-- Periodograma con su ventana espectral y una incertidumbre del período por
-  bootstrap. Compararlo con AAVSO (R Dra) y con la literatura (RW Aur).
+- **Requisito:** traer al repositorio los generadores de NEO.
+- **Validación cruzada ciega:** el estimador nunca ve el diámetro ni el albedo de NEOWISE.
+  Cierra F2.
+- **Comparación independiente:** diámetros de radar, de ocultaciones y de misiones (Eros,
+  Itokawa, Bennu, Ryugu, Didymos), en los objetos que SPHEREx haya observado.
+- **Éxito:** el intervalo del 68 % contiene el diámetro independiente en 60–76 % de los casos.
 
-### E8. Reproducibilidad completa
+### E3, E4, E7 — prioridad 3 (después de E1, E2, E5 y E6)
 
-- Pasar al repositorio, o a `pipelines/`, todo generador de un número público (F11).
-- `make reproduce` regenera desde S3, verifica los hashes y compara contra los
-  JSON publicados.
-- `docs/audits/final-2026-11-15/recompute.py` corre en CI. Hoy da 33 PASS y
-  13 NOTE; la meta es 0 NOTE sin explicación.
-
----
-
-## 5. Fase 2: producto (en paralelo a la Fase 1)
-
-| Tarea | Por qué | Terminado cuando |
-|---|---|---|
-| 2.1 Seguir objetos móviles en el Explorer (H6) | La API ya lo hace. Es la función que más acerca la app a su nombre. | Buscar "29P" o "Ceres" abre un campo que sigue al objeto, con ventanas de 45 días y Diff λ. E2E en producción. |
-| 2.2 Aviso previo de saturación y densidad (H2) | Evitar espectros inservibles. | Antes del clic, una etiqueta "esta estrella satura en D1–D4" basada en Ks y en el umbral medido en E1. |
-| 2.3 Descargar con procedencia | Que un científico pueda usar el resultado. | Botón CSV/VOTable/FITS para espectros y cuadros, con versión de calibración, `obs_id`, hash y forma de citar. |
-| 2.4 API pública documentada | Otros pueden construir sobre ella. | Página `/api` con OpenAPI, límites de uso y ejemplos en Python. |
-| 2.5 Citar una vista | Cada enlace compartido es reproducible. | DOI de Zenodo para cada versión y un botón "Citar esta vista" (enlace + versión de datos). |
-| 2.6 Rendimiento medido | Las afirmaciones del README deben salir de mediciones. | Lighthouse móvil en CI (LCP < 1,5 s) y p95 de la API publicado desde 0.6. |
-| 2.7 Accesibilidad | Público educativo. | Auditoría axe en CI con 0 violaciones graves; revisión manual con lector de pantalla. |
-| 2.8 Notas de campo automáticas | Hoy un campo libre solo dice "Explore this field". | Tipo SIMBAD, magnitudes 2MASS/WISE, variabilidad Gaia y expectativa de saturación para cualquier búsqueda. |
+- **E3. Astrometría:**
+  - centroide en SPHEREx contra Gaia con paralaje del observador, en 100 estrellas con
+    movimiento propio > 0,5″/año;
+  - llevar el paralaje del observador a la fotometría forzada (cierra F9);
+  - éxito: residuo medio < 0,05 px.
+- **E4. Falsas alarmas de Diff λ:**
+  - inyectar fuentes variables y móviles con la ePSF real en 200 campos y construir la curva de
+    recuperación;
+  - éxito: publicar la amplitud mínima recuperada al 90 % y la tasa de falsas alarmas por campo.
+- **E7. Variabilidad:** periodograma de R Dra con bootstrap, comparado con AAVSO.
 
 ---
 
-## 6. Fase 3: documentación y conclusiones publicables
+## 4. Fase 2: producto (en paralelo a la Fase 1)
 
-1. **Reorganizar la documentación.**
-   - El README queda corto: qué es, capturas, enlaces y cómo correrlo.
-   - Nuevo `docs/VALIDATION.md` con los resultados de E1–E8, cada uno con su
-     gráfica, su número y su script.
-   - `STATUS.md` y `FINDINGS.md` pasan a ser historia: se mueven a
-     `docs/history/` y un `CHANGELOG.md` los reemplaza de aquí en adelante.
-   - `CONTRIBUTING.md` explica cómo correr todo, la regla de no relajar umbrales
-     y cómo agregar un experimento.
-   - La página Method enlaza cada afirmación a su experimento.
-2. **Nota técnica publicable.** El formato natural es una *Research Note of the
-   AAS* (RNAAS: corta, revisada por editor, con DOI). Hay dos candidatos:
-   - "Forced ePSF photometry from SPHEREx Level-2 images: accuracy against
-     2MASS/WISE" (E1 + E2). Es útil para cualquiera que use datos de SPHEREx.
-   - "A CO₂ census of comets from public SPHEREx spectra" (E5).
-3. **Archivo citable.** Release en GitHub conectado a Zenodo, con `CITATION.cff`.
+| # | Tarea | Especificación | Terminado cuando |
+|---|---|---|---|
+| 2.1 | Seguir objetos móviles en el Explorer | Hoy, buscar "29P" o "Ceres" solo enlaza a otra página, aunque la API ya sigue objetos (`track`, ventanas ≤ 45 días; 29P en 4–5,5 s). El Explorer pide `/v1/stack?track=…&t0&t1` con una ventana de 45 días y un selector de ventanas para recorrer el período cubierto. | Buscar 29P muestra la película centrada en el cometa; E2E contra producción. |
+| 2.2 | Aviso previo de saturación | Al resolver un nombre se consultan Ks (2MASS) y W1 (WISE). Si la estrella es más brillante que el umbral medido en E1, se muestra "Esta estrella satura SPHEREx en D1–D4: su espectro no será confiable" antes del clic. | Vega y GJ 436 muestran el aviso; una estrella de Ks 12 no. |
+| 2.3 | Descargar el espectro | Botón CSV con `obs_id`, `s3_key`, λ, flujo, error, saturación, versión de calibración y versión de la app. | El CSV de un clic se vuelve a abrir y coincide con la gráfica. |
+| 2.4 | Documentar la API | Página `/api` generada desde el OpenAPI de FastAPI, con límites de uso y un ejemplo en Python. | Enlazada desde el pie de página. |
+| 2.5 | Archivo citable | Release en GitHub con Zenodo y `CITATION.cff`. | Hay un DOI en el README. |
+
+Fuera de esta fase: exportar FITS o VOTable, notas de campo automáticas con SIMBAD y
+auditorías de accesibilidad. Se reconsideran cuando terminen E1 y E2.
 
 ---
 
-## 7. Fase 4: uso real (opcional, después de la Fase 1)
+## 5. Fase 3: documentación y publicación
 
-- Probar la app con 5–10 docentes y estudiantes de física (el perfil del jurado
-  que sí entendió el proyecto). Medir si completan tres tareas: ver un movimiento
-  propio, medir un espectro e interpretar un Q(CO₂).
-- Escribir dos guías de clase con los objetivos precalculados, en español y en
-  inglés.
-- Contactar al equipo de ciencia de SPHEREx/IPAC con la nota de E1 para pedir
-  retroalimentación sobre el método.
+1. **`docs/VALIDATION.md`:** una sección por experimento con la pregunta, la muestra, el número,
+   la gráfica y el comando para reproducirlo.
+2. **README corto:** qué es, capturas, los tres números principales (A, B, C) con enlace a
+   VALIDATION, cómo correrlo.
+3. **Historia aparte:** `STATUS.md` y `FINDINGS.md` se mueven a `docs/history/` sin cambios, y
+   desde aquí se lleva un `CHANGELOG.md`.
+4. **La página Method** cita los números de VALIDATION, no números escritos a mano.
+5. **Nota RNAAS** (máximo 1000 palabras y una figura): "Forced ePSF photometry from public
+   SPHEREx Level-2 images: accuracy against 2MASS". Se basa en E1 y E2. Si E5 sale bien, una
+   segunda nota sobre el censo de CO₂.
 
 ---
 
-## 8. Orden recomendado
+## 6. Pruebas: lo mínimo, corrido a mano
 
-1. **Semana 1:** 0.1 CI, 0.2 caché de espectros, 0.3 higiene de pruebas y
-   0.5 mensajes. Son baratos y quitan la mayor fricción.
-2. **Semana 2:** 0.6 benchmark, 0.7 actualizar el índice y 0.4 Gaia.
-3. **Semanas 3–6:** E1 y E2 (todo lo demás depende de saber cuánto vale la
-   fotometría), junto con 2.1 seguir objetos móviles.
-4. **Semanas 6–10:** E5 y E6, más E8, que habilita la nota RNAAS.
-5. **Después:** E3, E4 y E7, el resto de la Fase 2 y la Fase 4.
+No hay CI. Antes de cada despliegue se corre esto:
 
-**Riesgos.**
-- El índice de SPHEREx puede no tener datos nuevos.
-- Los generadores de la investigación pueden necesitar datos que no son públicos.
-- Gaia y Horizons son servicios externos fuera de nuestro control.
+```sh
+uv run pytest -q                  # ~6 s; hoy: 204 pasan, 1 falla conocida (R Dra, §7)
+cd apps/web
+npm run check && npx vitest run tests && npm run build
+PLAYWRIGHT_BASE_URL=https://breathingcomets.org npx playwright test --trace off   # después de desplegar
+```
 
-Cada riesgo tiene una salida documentada: se informa, no se oculta.
+**Regla:** cada arreglo trae **una** prueba, la más simple que falle sin el arreglo. No se agregan
+suites nuevas ni se reescriben las existentes.
+
+---
+
+## 7. Decisiones pendientes del dueño del proyecto
+
+1. **R Dra D6.** La prueba pide D6 en septiembre de 2026, pero el índice actualizado demuestra
+   que la misión no observó R Dra con D6 después del 12 jun 2026. Hay dos opciones:
+   - **(a)** dejarla fallando como recordatorio;
+   - **(b)** cambiar la aserción para que pida "la última fecha D6 disponible en el índice" y
+     documentar el motivo en FINDINGS.
+
+   Recomendación: **(b)**, porque la prueba exige algo que los datos no pueden dar.
+2. **Gaia DR4.** Ya está publicado. Recomendación: seguir con DR3 hasta terminar E3, y migrar
+   como un cambio aparte, medido y documentado.
+3. **Despliegue de la API.** Las tareas 0.1, 0.2, 0.3 y 0.6 necesitan `make deploy-api` desde
+   una máquina con `flyctl` autenticado.
+
+---
+
+## 8. Calendario
+
+| Semanas | Trabajo |
+|---|---|
+| 0 (hecho) | Fase 0 |
+| 1 | Desplegar la API, benchmark posterior, decisiones del §7, tarea 2.1 (objetos móviles) |
+| 2–3 | E1 y E2, tarea 2.2 (aviso de saturación) |
+| 4–6 | Generadores en el repo, E5 y E6, tarea 2.3 (descarga) |
+| 7 | VALIDATION.md, README, Method y la nota RNAAS |
+| 8+ | E3, E4, E7 y tareas 2.4–2.5 |
+
+## 9. Línea base y evidencia
+
+- `docs/verification/post-challenge-baseline-2026-12-05.md`: estado antes de la Fase 0 (suites,
+  sondeos de la API, recorrido en el navegador).
+- `docs/verification/post-challenge-production-e2e.txt`: 73/73 en producción antes de la Fase 0.
+- `docs/verification/latency-2026-12-05-before.json`: benchmark de la API desplegada antes de
+  la Fase 0.
