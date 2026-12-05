@@ -108,3 +108,44 @@ def test_spectrum_cache_key_includes_index_and_calibration_versions(client, monk
 
 async def _coro(value):
     return value
+
+
+def _match_dockerignore(rel_path, rules):
+    import re
+
+    def matches(pattern, path):
+        pattern = pattern.rstrip("/")
+        if "**" in pattern:
+            regex = "^" + re.escape(pattern).replace(r"\*\*", ".*").replace(r"\*", "[^/]*") + "(?:/.*)?$"
+            return bool(re.match(regex, path))
+        regex = "^" + re.escape(pattern).replace(r"\*", "[^/]*") + "(?:/.*)?$"
+        return bool(re.match(regex, path))
+
+    ignored = False
+    for raw in rules:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        negated = line.startswith("!")
+        pat = line[1:] if negated else line
+        if matches(pat, rel_path):
+            ignored = not negated
+    return ignored
+
+
+def test_dockerignore_keeps_api_inputs_and_excludes_bloat():
+    from spxcore.config import ROOT
+
+    rules = (ROOT / ".dockerignore").read_text().splitlines()
+    for line in (ROOT / "services/api/Dockerfile").read_text().splitlines():
+        if line.startswith("COPY "):
+            for src in line.split()[1:-1]:
+                target = ROOT / src
+                assert target.exists(), f"Missing Dockerfile COPY source: {src}"
+                assert not _match_dockerignore(src, rules), f"{src} is ignored by .dockerignore"
+                if target.is_dir():
+                    sample = next(p for p in target.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+                    rel = sample.relative_to(ROOT).as_posix()
+                    assert not _match_dockerignore(rel, rules), f"{rel} inside {src} is ignored by .dockerignore"
+    for excluded in ("video/film/shot.mp4", "apps/web/src/routes/+page.svelte", "apps/web/node_modules/svelte/package.json", "apps/web/build/index.html", "data/cache/test.json", "docs/BUILD.md"):
+        assert _match_dockerignore(excluded, rules), f"{excluded} should be excluded by .dockerignore"
