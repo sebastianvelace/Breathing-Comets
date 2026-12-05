@@ -1,13 +1,29 @@
 {
-  "note": "Literature values only; each entry cites its source. Compared in the product with the measurements exported from the CSVs.",
+  "note": "Literature values only; each entry cites its exact paper, DOI or arXiv id, and observation epoch. Never merged into an envelope.",
   "references": {
     "3i-atlas_co2_2025-08": {
-      "lo": 9.4e26, "hi": 1.6e27, "unit": "s-1",
-      "source": "Lisse et al. 2025, RNAAS, arXiv:2508.15469 (0.94e27, preliminary); Lisse et al. 2026, ApJL 1000, L52, arXiv:2512.07318 (1.6e27 +/- 0.16e27)"
+      "value": 1.6e27, "lo": 1.44e27, "hi": 1.76e27, "g_1au": 2.6e-3, "unit": "s-1",
+      "source": "Lisse et al. 2026, ApJL 1000, L52, arXiv:2512.07318 (1.6e27 +/- 10%, g = 2.6e-3 s-1)"
+    },
+    "3i-atlas_co2_2025-08_prelim": {
+      "value": 9.4e26, "lo": 9.4e26, "hi": 9.4e26, "unit": "s-1",
+      "source": "Lisse et al. 2025, RNAAS, arXiv:2508.15469 (preliminary 0.94e27; superseded by arXiv:2512.07318)"
     },
     "29p_co_2025-12": {
       "lo": 2.9e28, "hi": 5.6e28, "unit": "s-1",
-      "source": "Bockelee-Morvan et al. 2022 (IRAM, 2.9-5.6e28); quiescent 1.8e28 (Festou et al. 2001)"
+      "source": "Bockelee-Morvan et al. 2022, A&A 664, A95, doi:10.1051/0004-6361/202243241 (IRAM radio, 2007-2021; not simultaneous)"
+    },
+    "29p_co_2025-12_festou2001": {
+      "value": 1.8e28, "lo": 1.8e28, "hi": 1.8e28, "unit": "s-1",
+      "source": "Festou et al. 2001, Icarus 150, 140-150, doi:10.1016/S0019-1035(00)65659-1 (SEST quiescent 1.8e28; not simultaneous)"
+    },
+    "29p_co_2025-12_faggi2024": {
+      "value": 4.4e28, "lo": 3.96e28, "hi": 4.84e28, "unit": "s-1",
+      "source": "Faggi et al. 2024, Nature Astronomy 8, 1237-1245, doi:10.1038/s41550-024-02319-3 (JWST/NIRSpec IFU, 2023-02-20, sum of CO jets 4.4e28 +/- 10%; not simultaneous)"
+    },
+    "29p_co2_2025-12_faggi2024": {
+      "value": 6.4e26, "lo": 5.76e26, "hi": 7.04e26, "unit": "s-1",
+      "source": "Faggi et al. 2024, Nature Astronomy 8, 1237-1245, doi:10.1038/s41550-024-02319-3 (JWST/NIRSpec IFU, 2023-02-20, sum of CO2 jets 6.4e26 +/- 10%; not simultaneous)"
     }
   }
 }

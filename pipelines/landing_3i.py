@@ -76,12 +76,18 @@ def main():
     ]
     validation = []
     for v in atlas["validation"]:
+        sp = "CO₂" if v["species"] == "CO2" else v["species"]
+        ref_tag = f" ({v['reference_label']})" if v.get("reference_label") else ""
         validation.append({
-            "species": f"{v['comet']} · {'CO₂' if v['species'] == 'CO2' else v['species']} · {v['epoch']}",
+            "id": v["id"],
+            "species": f"{v['comet']} · {sp} · {v['epoch']}{ref_tag}",
             "measured": v["measured"], "published_lo": v["published_lo"], "published_hi": v["published_hi"],
             "unit": "s⁻¹",
-            "caveat": f"χ²ᵣ {v['chi2_red']:.1f}. Consistent with the published range; not an independent confirmation.",
-            "caveat_es": f"χ²ᵣ {v['chi2_red']:.1f}. Consistente con el intervalo publicado; no es una confirmación independiente.",
+            "status": v.get("status"),
+            "over_chi2_threshold": bool(v.get("over_chi2_threshold")),
+            "simultaneous": bool(v.get("simultaneous", True)),
+            "caveat": v["caveat"],
+            "caveat_es": v["caveat_es"],
             "source": v["source"]})
 
     packet = {

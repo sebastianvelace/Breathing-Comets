@@ -156,7 +156,9 @@ test("published 3I packet fills hero, §4 and §5 with real plates and caveats",
   await expect(page.getByTestId("hero-plate")).toHaveAttribute("data-frames", "12");
   await expect(page.getByText("Stand-in plate", { exact: false })).toHaveCount(0);
   const table = page.getByTestId("comet-validation");
-  await expect(table.getByRole("row", { name: /3I\/ATLAS · CO₂/ })).toContainText("within range");
+  await expect(table.getByRole("row", { name: /3I\/ATLAS · CO₂ · 2025-08 \(ApJL 2026/ })).toContainText("tension (below updated)");
+  await expect(table).toContainText("9.1%");
+  await expect(table).toContainText("Faggi et al. 2024");
 });
 
 test("Spanish landing shows the Spanish 3I caveats", async ({ page }) => {

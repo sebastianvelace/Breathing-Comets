@@ -6,7 +6,7 @@
   onMount(() => {mounted = true;});
   import Plate from "#lib/components/landing/Plate.svelte";
   import SpectrumPlot from "#lib/components/SpectrumPlot.svelte";
-  import { classLabel, statusLabel, type CometStatus } from "#lib/data/comets.js";
+  import { classLabel, statusLabel, validationCheckLabel, type CometStatus } from "#lib/data/comets.js";
   import { fmtSciUnicode } from "#lib/data/format.js";
   import { getLocale, localizeHref } from "#lib/paraglide/runtime.js";
   import * as m from "#lib/paraglide/messages.js";
@@ -163,10 +163,13 @@
       <h2 id="val-title">{m.cd_validation()}</h2>
       {#each d.validation as v (v.id)}
         {@const inside = v.measured >= v.published_lo && v.measured <= v.published_hi}
+        {@const isOk = !v.status && inside}
+        {@const pubRange = v.published_lo === v.published_hi ? fmtSciUnicode(v.published_lo) : `${fmtSciUnicode(v.published_lo)}–${fmtSciUnicode(v.published_hi)}`}
         <p class="mono" data-testid="detail-validation">
-          {v.species === "CO2" ? "CO₂" : v.species} · {v.epoch}: {fmtSciUnicode(v.measured)} s⁻¹ ↔ {fmtSciUnicode(v.published_lo)}–{fmtSciUnicode(v.published_hi)} s⁻¹
-          <span class:ok={inside} class:off={!inside}>({inside ? m.comets_val_inside() : m.comets_val_outside()})</span>
+          {v.species === "CO2" ? "CO₂" : v.species} · {v.epoch}{#if v.reference_label}{" · "}{getLocale() === "es" && v.reference_label_es ? v.reference_label_es : v.reference_label}{/if}: {fmtSciUnicode(v.measured)} s⁻¹ ↔ {pubRange} s⁻¹
+          <span class:ok={isOk} class:off={v.status !== "preliminary" && !isOk}>({validationCheckLabel(v)})</span>
         </p>
+        {#if v.caveat}<p class="muted">{getLocale() === "es" && v.caveat_es ? v.caveat_es : v.caveat}</p>{/if}
         <p class="muted src">{v.source}</p>
       {/each}
     </section>

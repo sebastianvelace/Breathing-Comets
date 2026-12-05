@@ -63,13 +63,23 @@ def test_velocity_systematic_is_about_forty_percent(atlas):
 def test_validation_rows_carry_sources_and_measured_values(atlas):
     rows = {v["id"]: v for v in atlas["validation"]}
     aug = rows["3i-atlas_co2_2025-08"]
+    prelim = rows["3i-atlas_co2_2025-08_prelim"]
     assert aug["measured"] == pytest.approx(1.17e27) and aug["chi2_red"] < 50
-    assert aug["published_lo"] < aug["measured"] < aug["published_hi"]
-    assert "2508.15469" in aug["source"] and "2512.07318" in aug["source"]
+    assert aug["status"] == "tension"
+    assert aug["measured"] < aug["published_lo"]
+    assert aug["g_factor_effect_pct"] == pytest.approx(9.1, abs=0.2)
+    assert "2512.07318" in aug["source"]
+    assert prelim["status"] == "preliminary"
+    assert "2508.15469" in prelim["source"]
     co = csv_rows("co_census_final.csv")["29P/Schwassmann-Wachmann"]
     p29 = rows["29p_co_2025-12"]
     assert p29["measured"] == float(co["QCO_50"])
-    assert p29["published_lo"] < p29["measured"] < p29["published_hi"]
+    assert p29["status"] == "caveated" and p29["over_chi2_threshold"] is True
+    assert p29["simultaneous"] is False
+    p29_jwst_co2 = rows["29p_co2_2025-12_faggi2024"]
+    assert "10.1038/s41550-024-02319-3" in p29_jwst_co2["source"]
+    assert p29_jwst_co2["published_lo"] < 6.4e26 < p29_jwst_co2["published_hi"]
+    assert p29_jwst_co2["simultaneous"] is False
     assert {p["id"] for p in atlas["pending"]} == {"3i-atlas_h2o_2025-08"}
 
 

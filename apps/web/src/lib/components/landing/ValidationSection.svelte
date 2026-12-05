@@ -44,17 +44,23 @@
       </thead>
       <tbody>
         {#if comet.status === "ready" && comet.packet.validation.length}
-          {#each comet.packet.validation as row (row.species + row.source)}
+          {#each comet.packet.validation as row (row.id ?? (row.species + row.source))}
             {@const inside = row.measured >= row.published_lo && row.measured <= row.published_hi}
+            {@const checkText =
+              row.status === "tension" ? m.landing_s5_tension()
+              : row.status === "preliminary" ? m.landing_s5_preliminary()
+              : row.status === "caveated" ? (row.over_chi2_threshold ? m.landing_s5_caveated_chi2() : m.landing_s5_caveated())
+              : inside ? m.landing_s5_inside() : m.landing_s5_outside()}
+            {@const isOk = !row.status && inside}
             <tr>
               <th scope="row">{row.species}</th>
               <td class="r mono">{fmtSciUnicode(row.measured)} {row.unit}</td>
               <td class="r mono">
-                {fmtSciUnicode(row.published_lo)}–{fmtSciUnicode(row.published_hi)}
+                {row.published_lo === row.published_hi ? fmtSciUnicode(row.published_lo) : `${fmtSciUnicode(row.published_lo)}–${fmtSciUnicode(row.published_hi)}`}
               </td>
               <td>
-                <span class:ok={inside} class:off={!inside}>
-                  {inside ? m.landing_s5_inside() : m.landing_s5_outside()}
+                <span class:ok={isOk} class:off={row.status !== "preliminary" && !isOk}>
+                  {checkText}
                 </span>
               </td>
             </tr>

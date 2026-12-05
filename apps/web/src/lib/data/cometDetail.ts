@@ -21,5 +21,9 @@ export type CometDetail = {
     h2o: { class: string } | null;
     aperture: { q_2px: number; q_3px: number; q_5px: number; q_8px: number; dlnq_dlnrho: number; q8_over_q2: number } | null;
   };
-  validation: { id: string; species: string; epoch: string; measured: number; published_lo: number; published_hi: number; source: string; chi2_red: number }[];
+  validation: {
+    id: string; species: string; epoch: string; measured: number; published_lo: number; published_hi: number;
+    source: string; chi2_red: number; reference_label?: string; reference_label_es?: string;
+    status?: string; over_chi2_threshold?: boolean; simultaneous?: boolean; caveat?: string; caveat_es?: string;
+  }[];
 };

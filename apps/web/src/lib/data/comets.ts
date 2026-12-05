@@ -27,6 +27,22 @@ export function classLabel(k: string): string {
   }
 }
 
+export function validationCheckLabel(v: {
+  status?: string;
+  over_chi2_threshold?: boolean;
+  measured: number;
+  published_lo: number;
+  published_hi: number;
+}): string {
+  if (v.status === "tension") return m.comets_val_tension();
+  if (v.status === "preliminary") return m.comets_val_preliminary();
+  if (v.status === "caveated") {
+    return v.over_chi2_threshold ? m.comets_val_caveated_chi2() : m.comets_val_caveated();
+  }
+  const inside = v.measured >= v.published_lo && v.measured <= v.published_hi;
+  return inside ? m.comets_val_inside() : m.comets_val_outside();
+}
+
 /** Median fractional drop of Q when the outflow speed is 0.50 instead of 0.85 r^-0.5 km/s (from the data). */
 export function velocityDropPercent(comets: CometEntry[]): number {
   const v = comets.map((c) => c.co2.sys_v).sort((a, b) => a - b);

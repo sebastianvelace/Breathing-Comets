@@ -4,7 +4,7 @@
   import {onMount} from 'svelte';
   let mounted = $state(false);
   onMount(() => {mounted = true;});
-  import { cometAtlas, classLabel, STATUSES, statusLabel, velocityDropPercent, type CometStatus } from "#lib/data/comets.js";
+  import { cometAtlas, classLabel, STATUSES, statusLabel, validationCheckLabel, velocityDropPercent, type CometStatus } from "#lib/data/comets.js";
   import { fmtSciUnicode } from "#lib/data/format.js";
   import CometPlot from "#lib/components/CometPlot.svelte";
   import { getLocale, localizeHref } from "#lib/paraglide/runtime.js";
@@ -129,17 +129,24 @@
         <tbody>
           {#each cometAtlas.validation as v (v.id)}
             {@const inside = v.measured >= v.published_lo && v.measured <= v.published_hi}
+            {@const isOk = !v.status && inside}
+            {@const pubRange = v.published_lo === v.published_hi ? fmtSciUnicode(v.published_lo) : `${fmtSciUnicode(v.published_lo)}–${fmtSciUnicode(v.published_hi)}`}
+            {@const refLabel = "reference_label" in v && v.reference_label ? (getLocale() === "es" && "reference_label_es" in v && v.reference_label_es ? v.reference_label_es : v.reference_label) : ""}
+            {@const caveatText = "caveat" in v && v.caveat ? (getLocale() === "es" && "caveat_es" in v && v.caveat_es ? v.caveat_es : v.caveat) : ""}
             <tr>
-              <th scope="row">{v.comet} · {v.species === "CO2" ? "CO₂" : v.species} · {v.epoch}</th>
+              <th scope="row">{v.comet} · {v.species === "CO2" ? "CO₂" : v.species} · {v.epoch}{#if refLabel} · {refLabel}{/if}</th>
               <td class="r mono">{fmtSciUnicode(v.measured)} s⁻¹</td>
-              <td class="r mono">{fmtSciUnicode(v.published_lo)}–{fmtSciUnicode(v.published_hi)}</td>
-              <td data-testid="check"><span class:ok={inside} class:off={!inside}>{inside ? m.comets_val_inside() : m.comets_val_outside()}</span></td>
+              <td class="r mono">{pubRange}</td>
+              <td data-testid="check"><span class:ok={isOk} class:off={v.status !== "preliminary" && !isOk}>{validationCheckLabel(v)}</span></td>
             </tr>
             <tr class="sub"><td colspan="4">
-              {#if v.species === "CO2"}
+              {#if caveatText}{caveatText}<br />{/if}
+              {#if v.species === "CO2" && v.stat_err !== null && v.measured_lo !== null && v.measured_hi !== null}
                 {m.comets_val_stat({ err: fmtSciUnicode(v.stat_err), chi2: sig(v.chi2_red, 1), lo: fmtSciUnicode(v.measured_lo), hi: fmtSciUnicode(v.measured_hi) })}
                 <br />{m.comets_val_interval_source()}
-              {:else}
+              {:else if v.species === "CO2" && v.measured_lo !== null && v.measured_hi !== null}
+                {m.comets_val_mc({ chi2: sig(v.chi2_red, 1), lo: fmtSciUnicode(v.measured_lo), hi: fmtSciUnicode(v.measured_hi) })}
+              {:else if "ratio_co_co2" in v && v.ratio_co_co2 !== null}
                 {m.comets_val_co_ratio({ chi2: sig(v.chi2_red, 1), ratio: sig(v.ratio_co_co2, 1), lo: sig(v.ratio_16, 1), hi: sig(v.ratio_84, 1) })}
               {/if}
               <br /><span class="src">{v.source}</span>

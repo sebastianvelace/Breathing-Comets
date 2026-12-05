@@ -142,31 +142,95 @@
  ],
  "validation": [
   {
-   "species": "3I/ATLAS · CO₂ · 2025-08",
+   "id": "3i-atlas_co2_2025-08",
+   "species": "3I/ATLAS · CO₂ · 2025-08 (ApJL 2026 updated)",
    "measured": 1.17e+27,
-   "published_lo": 9.4e+26,
-   "published_hi": 1.6e+27,
+   "published_lo": 1.44e+27,
+   "published_hi": 1.76e+27,
    "unit": "s⁻¹",
-   "caveat": "χ²ᵣ 27.5. Consistent with the published range; not an independent confirmation.",
-   "caveat_es": "χ²ᵣ 27.5. Consistente con el intervalo publicado; no es una confirmación independiente.",
-   "source": "Lisse et al. 2025, RNAAS, arXiv:2508.15469 (0.94e27, preliminary); Lisse et al. 2026, ApJL 1000, L52, arXiv:2512.07318 (1.6e27 +/- 0.16e27)"
+   "status": "tension",
+   "over_chi2_threshold": false,
+   "simultaneous": true,
+   "caveat": "χ²ᵣ 27.5. In tension: 27% below the updated value (1.6 × 10²⁷ ± 10% s⁻¹). Our g = 2.86 × 10⁻³ s⁻¹ vs Lisse's 2.6 × 10⁻³ s⁻¹ lowers Q by 9.1% (~9% of Q out of the 27% gap); aperture and outflow speed account for the rest.",
+   "caveat_es": "χ²ᵣ 27.5. En tensión: 27% por debajo del valor actualizado (1.6 × 10²⁷ ± 10% s⁻¹). Usar g = 2.86 × 10⁻³ s⁻¹ frente a 2.6 × 10⁻³ s⁻¹ reduce Q en un 9.1% (~9% en Q de la brecha de 27%); apertura y velocidad explican el resto.",
+   "source": "Lisse et al. 2026, ApJL 1000, L52, arXiv:2512.07318 (1.6e27 +/- 10%, g = 2.6e-3 s-1)"
   },
   {
-   "species": "29P/Schwassmann-Wachmann · CO · 2025-12",
+   "id": "3i-atlas_co2_2025-08_prelim",
+   "species": "3I/ATLAS · CO₂ · 2025-08 (RNAAS 2025 preliminary)",
+   "measured": 1.17e+27,
+   "published_lo": 9.4e+26,
+   "published_hi": 9.4e+26,
+   "unit": "s⁻¹",
+   "status": "preliminary",
+   "over_chi2_threshold": false,
+   "simultaneous": true,
+   "caveat": "χ²ᵣ 27.5. Preliminary RNAAS value from the same campaign (+24% above it); superseded by Lisse et al. 2026 (arXiv:2512.07318).",
+   "caveat_es": "χ²ᵣ 27.5. Valor preliminar RNAAS de la misma campaña (+24% por encima); reemplazado por Lisse et al. 2026 (arXiv:2512.07318).",
+   "source": "Lisse et al. 2025, RNAAS, arXiv:2508.15469 (preliminary 0.94e27; superseded by arXiv:2512.07318)"
+  },
+  {
+   "id": "29p_co_2025-12",
+   "species": "29P/Schwassmann-Wachmann · CO · 2025-12 (IRAM 2007–2021)",
    "measured": 4.504395602346236e+28,
    "published_lo": 2.9e+28,
    "published_hi": 5.6e+28,
    "unit": "s⁻¹",
-   "caveat": "χ²ᵣ 127.3. Consistent with the published range; not an independent confirmation.",
-   "caveat_es": "χ²ᵣ 127.3. Consistente con el intervalo publicado; no es una confirmación independiente.",
-   "source": "Bockelee-Morvan et al. 2022 (IRAM, 2.9-5.6e28); quiescent 1.8e28 (Festou et al. 2001)"
+   "status": "caveated",
+   "over_chi2_threshold": true,
+   "simultaneous": false,
+   "caveat": "χ²ᵣ 127.3 exceeds the app's 50 threshold, and 2007–2021 radio monitoring is not simultaneous with Dec 2025 on outburst-prone 29P.",
+   "caveat_es": "χ²ᵣ 127.3 supera el umbral de 50 de la app, y el monitoreo de radio 2007–2021 no es simultáneo con diciembre de 2025 en 29P (propenso a estallidos).",
+   "source": "Bockelee-Morvan et al. 2022, A&A 664, A95, doi:10.1051/0004-6361/202243241 (IRAM radio, 2007-2021; not simultaneous)"
+  },
+  {
+   "id": "29p_co_2025-12_festou2001",
+   "species": "29P/Schwassmann-Wachmann · CO · 2025-12 (SEST quiescent)",
+   "measured": 4.504395602346236e+28,
+   "published_lo": 1.8e+28,
+   "published_hi": 1.8e+28,
+   "unit": "s⁻¹",
+   "status": "caveated",
+   "over_chi2_threshold": true,
+   "simultaneous": false,
+   "caveat": "χ²ᵣ 127.3 exceeds the 50 threshold, and 1995–1997 SEST quiescent radio is not simultaneous with Dec 2025.",
+   "caveat_es": "χ²ᵣ 127.3 supera el umbral de 50, y la medición en calma de SEST (1995–1997) no es simultánea con diciembre de 2025.",
+   "source": "Festou et al. 2001, Icarus 150, 140-150, doi:10.1016/S0019-1035(00)65659-1 (SEST quiescent 1.8e28; not simultaneous)"
+  },
+  {
+   "id": "29p_co_2025-12_faggi2024",
+   "species": "29P/Schwassmann-Wachmann · CO · 2025-12 (JWST Feb 2023)",
+   "measured": 4.504395602346236e+28,
+   "published_lo": 3.96e+28,
+   "published_hi": 4.84e+28,
+   "unit": "s⁻¹",
+   "status": "caveated",
+   "over_chi2_threshold": true,
+   "simultaneous": false,
+   "caveat": "χ²ᵣ 127.3 exceeds the 50 threshold, and JWST/NIRSpec IFU (2023-02-20, sum of frontal 2.6 × 10²⁸ + north 1.8 × 10²⁸ s⁻¹ jets, ±10%) is not simultaneous with Dec 2025.",
+   "caveat_es": "χ²ᵣ 127.3 supera el umbral de 50, y JWST/NIRSpec IFU (2023-02-20, suma de chorros frontal 2.6 × 10²⁸ + norte 1.8 × 10²⁸ s⁻¹, ±10%) no es simultáneo con diciembre de 2025.",
+   "source": "Faggi et al. 2024, Nature Astronomy 8, 1237-1245, doi:10.1038/s41550-024-02319-3 (JWST/NIRSpec IFU, 2023-02-20, sum of CO jets 4.4e28 +/- 10%; not simultaneous)"
+  },
+  {
+   "id": "29p_co2_2025-12_faggi2024",
+   "species": "29P/Schwassmann-Wachmann · CO₂ · 2025-12 (JWST Feb 2023)",
+   "measured": 1.0275497738943572e+27,
+   "published_lo": 5.76e+26,
+   "published_hi": 7.04e+26,
+   "unit": "s⁻¹",
+   "status": "caveated",
+   "over_chi2_threshold": false,
+   "simultaneous": false,
+   "caveat": "χ²ᵣ 9.0. Non-simultaneous (~2.8 yr gap on outburst-prone 29P): JWST/NIRSpec IFU (2023-02-20, 3″×3″ FoV) measures 6.4 × 10²⁶ ± 10% s⁻¹ summed across three CO₂ jets (4.7 + 0.7 + 1.0 × 10²⁶ s⁻¹, v_exp 0.4–0.5 km/s vs 0.34 km/s Haser law).",
+   "caveat_es": "χ²ᵣ 9.0. No simultáneo (~2.8 años de diferencia en 29P): JWST/NIRSpec IFU (2023-02-20, campo 3″×3″) mide 6.4 × 10²⁶ ± 10% s⁻¹ sumando tres chorros de CO₂ (4.7 + 0.7 + 1.0 × 10²⁶ s⁻¹, v_exp 0.4–0.5 km/s frente a 0.34 km/s en Haser).",
+   "source": "Faggi et al. 2024, Nature Astronomy 8, 1237-1245, doi:10.1038/s41550-024-02319-3 (JWST/NIRSpec IFU, 2023-02-20, sum of CO2 jets 6.4e26 +/- 10%; not simultaneous)"
   }
  ],
  "credits": [
   "SPHEREx: NASA/JPL-Caltech/IRSA (DR1 + QR3, L2 l2b-v27)",
   "Ephemeris: NASA/JPL Horizons (SPHEREx observer)"
  ],
- "generated": "2026-11-14T18:21Z",
+ "generated": "2026-12-05T21:59Z",
  "stack": {
   "file": "D5-2025-08.spxf.gz",
   "stretch": {

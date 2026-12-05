@@ -108,20 +108,98 @@ def main(path=None):
     reference = json.loads((SRC / "published_reference.json").read_text())["references"]
     best = physical["reproduced"]["best_no_evolution"]
     p29 = by_slug["29p-schwassmann-wachmann"]["co"]
+    p29_co2 = by_slug["29p-schwassmann-wachmann"]["co2"]
+    ref_updated = reference["3i-atlas_co2_2025-08"]
+    ref_prelim = reference["3i-atlas_co2_2025-08_prelim"]
+    g_app = 2.86e-3
+    g_shift_pct = (1.0 - ref_updated["g_1au"] / g_app) * 100.0
+    rel_diff_pct = abs(best["q"] / ref_updated["value"] - 1.0) * 100.0
+    prelim_diff_pct = (best["q"] / ref_prelim["value"] - 1.0) * 100.0
+
+    def p29_co_row(row_id, ref_key, label, label_es, caveat, caveat_es):
+        ref = reference[ref_key]
+        return {
+            "id": row_id, "comet": "29P/Schwassmann-Wachmann", "species": "CO", "epoch": "2025-12",
+            "reference_label": label, "reference_label_es": label_es,
+            "measured": p29["q50"], "measured_lo": None, "measured_hi": None, "stat_err": None,
+            "chi2_red": p29["chi2_red"], "ratio_co_co2": p29["ratio_co_co2"],
+            "ratio_16": p29["ratio_16"], "ratio_84": p29["ratio_84"], "unit": "s-1",
+            "published_lo": ref["lo"], "published_hi": ref["hi"],
+            "status": "caveated", "simultaneous": False, "over_chi2_threshold": p29["chi2_red"] >= 50,
+            "caveat": caveat, "caveat_es": caveat_es,
+            "source": ref["source"], "provenance": "co_census_final.csv",
+        }
+
     validation = [
         {"id": "3i-atlas_co2_2025-08", "comet": "3I/ATLAS", "species": "CO2", "epoch": "2025-08",
+         "reference_label": "ApJL 2026 updated", "reference_label_es": "ApJL 2026 actualizado",
          "measured": best["q"], "measured_lo": physical["interval_16_84"]["lo"],
          "measured_hi": physical["interval_16_84"]["hi"], "stat_err": best["q_stat_err"],
          "chi2_red": best["chi2_red"], "unit": "s-1",
-         "published_lo": reference["3i-atlas_co2_2025-08"]["lo"], "published_hi": reference["3i-atlas_co2_2025-08"]["hi"],
-         "source": reference["3i-atlas_co2_2025-08"]["source"],
+         "published_lo": ref_updated["lo"], "published_hi": ref_updated["hi"],
+         "status": "tension", "simultaneous": True, "over_chi2_threshold": best["chi2_red"] >= 50,
+         "g_factor_app": g_app, "g_factor_published": ref_updated["g_1au"],
+         "g_factor_effect_pct": round(g_shift_pct, 1),
+         "caveat": (
+             f"χ²ᵣ {best['chi2_red']:.1f}. In tension: {rel_diff_pct:.0f}% below the updated value "
+             f"(1.6 × 10²⁷ ± 10% s⁻¹). Our g = 2.86 × 10⁻³ s⁻¹ vs Lisse's 2.6 × 10⁻³ s⁻¹ lowers Q by "
+             f"{g_shift_pct:.1f}% (~9% of Q out of the {rel_diff_pct:.0f}% gap); aperture and outflow speed account for the rest."
+         ),
+         "caveat_es": (
+             f"χ²ᵣ {best['chi2_red']:.1f}. En tensión: {rel_diff_pct:.0f}% por debajo del valor actualizado "
+             f"(1.6 × 10²⁷ ± 10% s⁻¹). Usar g = 2.86 × 10⁻³ s⁻¹ frente a 2.6 × 10⁻³ s⁻¹ reduce Q en un "
+             f"{g_shift_pct:.1f}% (~9% en Q de la brecha de {rel_diff_pct:.0f}%); apertura y velocidad explican el resto."
+         ),
+         "source": ref_updated["source"],
          "provenance": physical["reproduced"]["command"], "interval_source": physical["interval_16_84"]["source"]},
-        {"id": "29p_co_2025-12", "comet": "29P/Schwassmann-Wachmann", "species": "CO", "epoch": "2025-12",
-         "measured": p29["q50"], "measured_lo": None, "measured_hi": None, "stat_err": None,
-         "chi2_red": p29["chi2_red"], "ratio_co_co2": p29["ratio_co_co2"],
-         "ratio_16": p29["ratio_16"], "ratio_84": p29["ratio_84"], "unit": "s-1",
-         "published_lo": reference["29p_co_2025-12"]["lo"], "published_hi": reference["29p_co_2025-12"]["hi"],
-         "source": reference["29p_co_2025-12"]["source"], "provenance": "co_census_final.csv"},
+        {"id": "3i-atlas_co2_2025-08_prelim", "comet": "3I/ATLAS", "species": "CO2", "epoch": "2025-08",
+         "reference_label": "RNAAS 2025 preliminary", "reference_label_es": "RNAAS 2025 preliminar",
+         "measured": best["q"], "measured_lo": physical["interval_16_84"]["lo"],
+         "measured_hi": physical["interval_16_84"]["hi"], "stat_err": best["q_stat_err"],
+         "chi2_red": best["chi2_red"], "unit": "s-1",
+         "published_lo": ref_prelim["lo"], "published_hi": ref_prelim["hi"],
+         "status": "preliminary", "simultaneous": True, "over_chi2_threshold": best["chi2_red"] >= 50,
+         "caveat": (
+             f"χ²ᵣ {best['chi2_red']:.1f}. Preliminary RNAAS value from the same campaign (+{prelim_diff_pct:.0f}% above it); "
+             "superseded by Lisse et al. 2026 (arXiv:2512.07318)."
+         ),
+         "caveat_es": (
+             f"χ²ᵣ {best['chi2_red']:.1f}. Valor preliminar RNAAS de la misma campaña (+{prelim_diff_pct:.0f}% por encima); "
+             "reemplazado por Lisse et al. 2026 (arXiv:2512.07318)."
+         ),
+         "source": ref_prelim["source"],
+         "provenance": physical["reproduced"]["command"], "interval_source": physical["interval_16_84"]["source"]},
+        p29_co_row(
+            "29p_co_2025-12", "29p_co_2025-12", "IRAM 2007–2021", "IRAM 2007–2021",
+            f"χ²ᵣ {p29['chi2_red']:.1f} exceeds the app's 50 threshold, and 2007–2021 radio monitoring is not simultaneous with Dec 2025 on outburst-prone 29P.",
+            f"χ²ᵣ {p29['chi2_red']:.1f} supera el umbral de 50 de la app, y el monitoreo de radio 2007–2021 no es simultáneo con diciembre de 2025 en 29P (propenso a estallidos).",
+        ),
+        p29_co_row(
+            "29p_co_2025-12_festou2001", "29p_co_2025-12_festou2001", "SEST quiescent", "SEST en calma",
+            f"χ²ᵣ {p29['chi2_red']:.1f} exceeds the 50 threshold, and 1995–1997 SEST quiescent radio is not simultaneous with Dec 2025.",
+            f"χ²ᵣ {p29['chi2_red']:.1f} supera el umbral de 50, y la medición en calma de SEST (1995–1997) no es simultánea con diciembre de 2025.",
+        ),
+        p29_co_row(
+            "29p_co_2025-12_faggi2024", "29p_co_2025-12_faggi2024", "JWST Feb 2023", "JWST feb 2023",
+            f"χ²ᵣ {p29['chi2_red']:.1f} exceeds the 50 threshold, and JWST/NIRSpec IFU (2023-02-20, sum of frontal 2.6 × 10²⁸ + north 1.8 × 10²⁸ s⁻¹ jets, ±10%) is not simultaneous with Dec 2025.",
+            f"χ²ᵣ {p29['chi2_red']:.1f} supera el umbral de 50, y JWST/NIRSpec IFU (2023-02-20, suma de chorros frontal 2.6 × 10²⁸ + norte 1.8 × 10²⁸ s⁻¹, ±10%) no es simultáneo con diciembre de 2025.",
+        ),
+        {"id": "29p_co2_2025-12_faggi2024", "comet": "29P/Schwassmann-Wachmann", "species": "CO2", "epoch": "2025-12",
+         "reference_label": "JWST Feb 2023", "reference_label_es": "JWST feb 2023",
+         "measured": p29_co2["q50"], "measured_lo": p29_co2["q16"], "measured_hi": p29_co2["q84"],
+         "stat_err": None, "chi2_red": p29_co2["chi2_red"], "unit": "s-1",
+         "published_lo": reference["29p_co2_2025-12_faggi2024"]["lo"],
+         "published_hi": reference["29p_co2_2025-12_faggi2024"]["hi"],
+         "status": "caveated", "simultaneous": False, "over_chi2_threshold": p29_co2["chi2_red"] >= 50,
+         "caveat": (
+             f"χ²ᵣ {p29_co2['chi2_red']:.1f}. Non-simultaneous (~2.8 yr gap on outburst-prone 29P): JWST/NIRSpec IFU (2023-02-20, 3″×3″ FoV) "
+             "measures 6.4 × 10²⁶ ± 10% s⁻¹ summed across three CO₂ jets (4.7 + 0.7 + 1.0 × 10²⁶ s⁻¹, v_exp 0.4–0.5 km/s vs 0.34 km/s Haser law)."
+         ),
+         "caveat_es": (
+             f"χ²ᵣ {p29_co2['chi2_red']:.1f}. No simultáneo (~2.8 años de diferencia en 29P): JWST/NIRSpec IFU (2023-02-20, campo 3″×3″) "
+             "mide 6.4 × 10²⁶ ± 10% s⁻¹ sumando tres chorros de CO₂ (4.7 + 0.7 + 1.0 × 10²⁶ s⁻¹, v_exp 0.4–0.5 km/s frente a 0.34 km/s en Haser)."
+         ),
+         "source": reference["29p_co2_2025-12_faggi2024"]["source"], "provenance": "co2_census_physical.csv"},
     ]
     out = {
         "generated": datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"),

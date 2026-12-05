@@ -129,12 +129,16 @@ export type CometPacket = {
     source: string;
   }[];
   validation: {
+    id?: string;
     caveat_es?: string;
     species: string;
     measured: number;
     published_lo: number;
     published_hi: number;
     unit: string;
+    status?: string;
+    over_chi2_threshold?: boolean;
+    simultaneous?: boolean;
     caveat: string;
     source: string;
   }[];

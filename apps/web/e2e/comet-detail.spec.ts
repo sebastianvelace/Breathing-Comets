@@ -25,7 +25,10 @@ test("29P page shows real frames ordered by wavelength and the CO/CO2 spectra", 
   await expect.poll(async () => Number(await frame.getAttribute("data-lam")), { timeout: 1500 }).toBeGreaterThan(first);
   await expect(page.getByTestId("detail-spectrum")).toHaveAttribute("data-points", "32");
   await expect(page.getByTestId("detail-spectrum-co")).toHaveAttribute("data-points", "18");
-  await expect(page.getByTestId("detail-validation")).toContainText("4.50 × 10²⁸");
+  await expect(page.getByTestId("detail-validation").first()).toContainText("4.50 × 10²⁸");
+  await expect(page.getByTestId("detail-validation").nth(2)).toContainText("JWST Feb 2023");
+  await expect(page.getByTestId("detail-validation").nth(3)).toContainText("5.76 × 10²⁶");
+  await expect(page.locator("main")).toContainText("6.4 × 10²⁶");
   await expect(page.getByTestId("detail-status")).toHaveAttribute("data-status", "detected");
 });
 

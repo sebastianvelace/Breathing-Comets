@@ -43,13 +43,17 @@ test("status filter narrows table and plot", async ({ page }) => {
   await expect(page.getByTestId("comet-plot")).toHaveAttribute("data-points", String(atlas.counts.with_systematics));
 });
 
-test("validation compares measured and published values and keeps H2O pending", async ({ page }) => {
+test("validation separates references, flags 3I tension and 29P caveats, and keeps H2O pending", async ({ page }) => {
   await page.goto("/comets");
   const table = page.getByTestId("comet-validation");
-  await expect(table.getByTestId("check")).toHaveCount(2);
-  await expect(table.getByTestId("check").first()).toContainText("inside the published range");
+  await expect(table.getByTestId("check")).toHaveCount(6);
+  await expect(table.getByTestId("check").first()).toContainText("tension");
+  await expect(table.locator("span.ok")).toHaveCount(0);
   await expect(table).toContainText("1.17 × 10²⁷ s⁻¹");
   await expect(table).toContainText("arXiv:2508.15469");
+  await expect(table).toContainText("arXiv:2512.07318");
+  await expect(table).toContainText("10.1038/s41550-024-02319-3");
+  await expect(table).toContainText("χ²ᵣ > 50 threshold");
   await expect(page.getByTestId("comet-pending")).toContainText("H₂O");
 });
 
