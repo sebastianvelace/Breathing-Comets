@@ -1,0 +1,191 @@
+{
+  "generated": "2026-12-05T18:45:21+00:00",
+  "esa_endpoint": "https://gea.esac.esa.int/tap-server/tap/sync",
+  "esa_table": "gaiadr3.gaia_source",
+  "gavo_endpoint": "https://dc.zah.uni-heidelberg.de/tap/sync",
+  "gavo_table": "gaia.dr3lite",
+  "cones_tested": 6,
+  "cones_both_ok": 6,
+  "cones": [
+    {
+      "name": "galactic_plane_l60_b0",
+      "kind": "galactic_plane",
+      "ra": 295.976375,
+      "dec": 23.890376,
+      "radius": 0.05,
+      "gmax": 19.0,
+      "esa": {
+        "status": 200,
+        "s": 13.376,
+        "count": 184
+      },
+      "gavo": {
+        "status": 200,
+        "s": 7.047,
+        "count": 184
+      },
+      "comparison": {
+        "common": 184,
+        "only_esa": 0,
+        "only_gavo": 0,
+        "max_pos_diff_mas": 0.0,
+        "median_pos_diff_mas": 0.0,
+        "pm_compared": 184,
+        "pm_null_mismatches": 0,
+        "max_pmra_diff_masyr": 1e-06,
+        "max_pmdec_diff_masyr": 1e-06,
+        "max_g_diff_mag": 0.0
+      }
+    },
+    {
+      "name": "baades_window_dense",
+      "kind": "dense",
+      "ra": 270.852385,
+      "dec": -30.042917,
+      "radius": 0.05,
+      "gmax": 19.0,
+      "esa": {
+        "status": 200,
+        "s": 11.528,
+        "count": 6239
+      },
+      "gavo": {
+        "status": 200,
+        "s": 10.009,
+        "count": 6239
+      },
+      "comparison": {
+        "common": 6239,
+        "only_esa": 0,
+        "only_gavo": 0,
+        "max_pos_diff_mas": 0.0,
+        "median_pos_diff_mas": 0.0,
+        "pm_compared": 4854,
+        "pm_null_mismatches": 0,
+        "max_pmra_diff_masyr": 1e-06,
+        "max_pmdec_diff_masyr": 1e-06,
+        "max_g_diff_mag": 0.0
+      }
+    },
+    {
+      "name": "m31_core",
+      "kind": "dense_extragalactic",
+      "ra": 10.684708,
+      "dec": 41.26875,
+      "radius": 0.1,
+      "gmax": 19.0,
+      "esa": {
+        "status": 200,
+        "s": 13.869,
+        "count": 215
+      },
+      "gavo": {
+        "status": 200,
+        "s": 4.992,
+        "count": 215
+      },
+      "comparison": {
+        "common": 215,
+        "only_esa": 0,
+        "only_gavo": 0,
+        "max_pos_diff_mas": 0.0,
+        "median_pos_diff_mas": 0.0,
+        "pm_compared": 200,
+        "pm_null_mismatches": 0,
+        "max_pmra_diff_masyr": 2e-06,
+        "max_pmdec_diff_masyr": 2e-06,
+        "max_g_diff_mag": 0.0
+      }
+    },
+    {
+      "name": "barnard_high_pm",
+      "kind": "high_pm",
+      "ra": 269.446268,
+      "dec": 4.768204,
+      "radius": 0.1,
+      "gmax": 19.0,
+      "esa": {
+        "status": 200,
+        "s": 10.38,
+        "count": 865
+      },
+      "gavo": {
+        "status": 200,
+        "s": 8.556,
+        "count": 865
+      },
+      "comparison": {
+        "common": 865,
+        "only_esa": 0,
+        "only_gavo": 0,
+        "max_pos_diff_mas": 0.0,
+        "median_pos_diff_mas": 0.0,
+        "pm_compared": 855,
+        "pm_null_mismatches": 0,
+        "max_pmra_diff_masyr": 1.8e-05,
+        "max_pmdec_diff_masyr": 0.000793,
+        "max_g_diff_mag": 0.0
+      }
+    },
+    {
+      "name": "cosmos_high_lat",
+      "kind": "high_latitude",
+      "ra": 150.119167,
+      "dec": 2.205833,
+      "radius": 0.15,
+      "gmax": 19.0,
+      "esa": {
+        "status": 200,
+        "s": 6.339,
+        "count": 135
+      },
+      "gavo": {
+        "status": 200,
+        "s": 6.842,
+        "count": 135
+      },
+      "comparison": {
+        "common": 135,
+        "only_esa": 0,
+        "only_gavo": 0,
+        "max_pos_diff_mas": 0.0,
+        "median_pos_diff_mas": 0.0,
+        "pm_compared": 135,
+        "pm_null_mismatches": 0,
+        "max_pmra_diff_masyr": 3e-06,
+        "max_pmdec_diff_masyr": 2e-06,
+        "max_g_diff_mag": 0.0
+      }
+    },
+    {
+      "name": "eps_indi_south",
+      "kind": "southern_sky",
+      "ra": 331.096669,
+      "dec": -56.800649,
+      "radius": 0.15,
+      "gmax": 19.0,
+      "esa": {
+        "status": 200,
+        "s": 8.779,
+        "count": 195
+      },
+      "gavo": {
+        "status": 200,
+        "s": 5.01,
+        "count": 195
+      },
+      "comparison": {
+        "common": 195,
+        "only_esa": 0,
+        "only_gavo": 0,
+        "max_pos_diff_mas": 0.0,
+        "median_pos_diff_mas": 0.0,
+        "pm_compared": 195,
+        "pm_null_mismatches": 0,
+        "max_pmra_diff_masyr": 6.3e-05,
+        "max_pmdec_diff_masyr": 1.5e-05,
+        "max_g_diff_mag": 0.0
+      }
+    }
+  ]
+}
