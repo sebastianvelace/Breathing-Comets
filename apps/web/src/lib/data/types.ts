@@ -52,6 +52,7 @@ export type Manifest = {
   fov_deg: number;
   default_det: number;
   default_mode: string;
+  track?: string;
   stacks: Record<string, string>;
   diff: Record<string, string>;
   gaia: string;

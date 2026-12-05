@@ -1,12 +1,16 @@
 export type Mode = "epoch" | "blink" | "diff" | "sum" | "rgb" | "cube";
 export type View = {
   target: string;
+  track?: string;
+  name?: string;
   ra: number;
   dec: number;
   fov: number;
   det: number;
   ch?: number;
   t?: number;
+  t0?: number;
+  t1?: number;
   a?: number;
   b?: number;
   mode: Mode;
@@ -24,12 +28,16 @@ export function parseView(params: { get(key: string): string | null }): View {
       ? Number(value)
       : fallback;
   };
+  const track = params.get("track")?.trim() || undefined;
+  const name = params.get("name")?.trim() || undefined;
   return {
     target:
       params.get("target") ??
-      (params.get("ra") !== null && params.get("dec") !== null
+      (track || (params.get("ra") !== null && params.get("dec") !== null)
         ? ""
         : "barnard"),
+    ...(track ? { track } : {}),
+    ...(name ? { name } : {}),
     ra: ((number("ra", 0)! % 360) + 360) % 360,
     dec: Math.max(-90, Math.min(90, number("dec", 0)!)),
     fov: Math.max(0.05, Math.min(0.5, number("fov", 0.25)!)),
@@ -37,6 +45,8 @@ export function parseView(params: { get(key: string): string | null }): View {
       ["eps-indi-b", "wise-0855", "rw-aur", "r-dra"].includes(params.get("target") ?? "") ? 6 : 4)!))),
     ch: number("ch"),
     t: number("t"),
+    t0: number("t0"),
+    t1: number("t1"),
     a: number("a"),
     b: number("b"),
     mode: modes.includes(params.get("mode") as Mode)
@@ -52,11 +62,13 @@ export function parseView(params: { get(key: string): string | null }): View {
 export function serializeView(view: View): URLSearchParams {
   const p = new URLSearchParams();
   p.set("target", view.target);
+  if (view.track) p.set("track", view.track);
+  if (view.name) p.set("name", view.name);
   p.set("ra", view.ra.toFixed(6));
   p.set("dec", view.dec.toFixed(6));
   p.set("fov", String(view.fov));
   p.set("det", String(view.det));
-  for (const key of ["ch", "t", "a", "b"] as const)
+  for (const key of ["ch", "t", "t0", "t1", "a", "b"] as const)
     if (view[key] !== undefined) p.set(key, view[key]!.toFixed(3));
   p.set("mode", view.mode);
   p.set("layers", view.layers.join(","));

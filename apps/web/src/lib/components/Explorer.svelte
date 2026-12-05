@@ -76,6 +76,51 @@
     movingLink = $state<{ href: string; label: string } | null>(null);
   let remoteName = $state(""),
     searchMessage = $state("");
+  type TrackWindow = {
+    t0: number;
+    t1: number;
+    start: string;
+    end: string;
+    exposures: number;
+    detectors: number[];
+    ra?: number;
+    dec?: number;
+  };
+  let trackWindows = $state.raw<TrackWindow[]>([]),
+    trackLoading = $state(false),
+    trackError = $state(""),
+    trackRetry = $state(0);
+  const trackWindowIndex = $derived(
+    trackWindows.findIndex(
+      (w) =>
+        view.t0 !== undefined &&
+        view.t1 !== undefined &&
+        Math.abs(w.t0 - view.t0) < 0.05 &&
+        Math.abs(w.t1 - view.t1) < 0.05,
+    ),
+  );
+  const mjdIso = (mjd: number) => new Date((mjd - 40587) * 86400000).toISOString().slice(0, 10);
+  function fallbackTrackWindows(): TrackWindow[] {
+    const out: TrackWindow[] = [];
+    for (let t0 = 60789.5; t0 < 61340.0; t0 += 45) {
+      const t1 = Math.min(61340.5, t0 + 45);
+      out.push({ t0, t1, start: mjdIso(t0), end: mjdIso(t1), exposures: 0, detectors: [] });
+    }
+    return out;
+  }
+  function selectTrackWindow(w: TrackWindow) {
+    view.t0 = w.t0;
+    view.t1 = w.t1;
+    if (w.ra !== undefined) view.ra = w.ra;
+    if (w.dec !== undefined) view.dec = w.dec;
+    view.t = undefined;
+    view.a = undefined;
+    view.b = undefined;
+    playing = false;
+    if (w.detectors.length && !w.detectors.includes(view.det)) {
+      view.det = w.detectors[w.detectors.length - 1];
+    }
+  }
   const apiBase =
     import.meta.env.VITE_API_BASE || "https://api.breathingcomets.org";
   let spectrumAbort: AbortController | undefined;
@@ -135,19 +180,21 @@
   const star = $derived(manifest?.slug
     ? gaia.find(s => s.source_id === manifest?.gaia_target_id)
     : manifest ? referenceCounterpart(gaia, manifest.ra, manifest.dec) : undefined);
-  const gaiaUrl = $derived(manifest ? manifest.slug
+  const gaiaUrl = $derived(manifest ? (manifest.track ? "" : manifest.slug
     ? `/data/targets/${encodeURIComponent(manifest.slug)}/${manifest.gaia}`
-    : manifest.gaia : "");
+    : manifest.gaia) : "");
   const availableDiff = $derived(
     view.mode !== "diff" || !!diff?.header.frames[shownIndex]?.diff_available,
   );
-  const guide = $derived(({
-    barnard: [m.guide_barnard_title, m.guide_barnard_body],
-    "eps-indi-b": [m.guide_eps_title, m.guide_eps_body],
-    "wise-0855": [m.guide_wise_title, m.guide_wise_body],
-    "rw-aur": [m.guide_rw_title, m.guide_rw_body],
-    "r-dra": [m.guide_r_dra_title, m.guide_r_dra_body],
-  } as Record<string, (() => string)[]>)[manifest?.slug ?? ""] ?? [m.guide_free_title, m.guide_free_body]);
+  const guide = $derived(manifest?.track
+    ? [m.guide_moving_title, m.guide_moving_body]
+    : ({
+      barnard: [m.guide_barnard_title, m.guide_barnard_body],
+      "eps-indi-b": [m.guide_eps_title, m.guide_eps_body],
+      "wise-0855": [m.guide_wise_title, m.guide_wise_body],
+      "rw-aur": [m.guide_rw_title, m.guide_rw_body],
+      "r-dra": [m.guide_r_dra_title, m.guide_r_dra_body],
+    } as Record<string, (() => string)[]>)[manifest?.slug ?? ""] ?? [m.guide_free_title, m.guide_free_body]);
   const nextDiff = $derived(diff?.header.frames.findIndex((f, i) => i < (diff?.frames.length ?? 0) && f.diff_available) ?? -1);
   const languageHref = $derived.by(() => {
     const locale = getLocale() === "en" ? "es" : "en";
@@ -172,11 +219,12 @@
       return;
     }
     Object.assign(view, parseView(page.url.searchParams));
+    if (view.name) remoteName = view.name;
     view.lang = getLocale();
     guideOpen = matchMedia("(min-width:768px)").matches;
     wantTour = page.url.searchParams.get("tour") === "1";
     hipsFrame = nearestChannel(view.ch);
-    if (!page.url.searchParams.has("det"))
+    if (!page.url.searchParams.has("det") && view.target)
       view.det = view.target === "barnard" ? 4 : 6;
     ready = true;
     const pop = () => {
@@ -207,9 +255,54 @@
     else urlTimer = setTimeout(write, 150);
   }
   $effect(() => {
+    if (!ready || !view.track || view.target) {
+      trackWindows = [];
+      trackLoading = false;
+      trackError = "";
+      return;
+    }
+    const track = view.track,
+      label = remoteName || view.name || track,
+      attempt = trackRetry;
+    void attempt;
+    const abort = new AbortController();
+    trackLoading = true;
+    trackError = "";
+    fetch(`${apiBase}/v1/track-windows?${new URLSearchParams({ track })}`, { signal: abort.signal })
+      .then(async (r) => {
+        if (r.status === 404) return { windows: fallbackTrackWindows() };
+        if (!r.ok) throw Error(`HTTP ${r.status}`);
+        return (await r.json()) as { windows: TrackWindow[] };
+      })
+      .then((data) => {
+        if (abort.signal.aborted) return;
+        const windows = data.windows ?? [];
+        trackWindows = windows;
+        if (!windows.length) {
+          trackError = m.track_no_coverage({ name: label });
+          return;
+        }
+        const matches =
+          view.t0 !== undefined &&
+          view.t1 !== undefined &&
+          windows.some((w) => Math.abs(w.t0 - view.t0!) < 0.05 && Math.abs(w.t1 - view.t1!) < 0.05);
+        if (!matches) selectTrackWindow(windows[windows.length - 1]);
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) trackError = m.track_windows_error({ name: label });
+      })
+      .finally(() => {
+        if (!abort.signal.aborted) trackLoading = false;
+      });
+    return () => abort.abort();
+  });
+  $effect(() => {
     if (!ready) return;
     const slug = view.target,
       det = view.det,
+      track = slug ? undefined : view.track,
+      t0 = slug ? undefined : view.t0,
+      t1 = slug ? undefined : view.t1,
       attempt = retry;
     const key = requestedKey;
     const ra = slug ? 0 : view.ra,
@@ -236,6 +329,7 @@
     spectrumStatus = "";
     spectrumDetail = "";
     jplObjects = {};
+    if (track && (t0 === undefined || t1 === undefined)) return;
     const root = `/data/targets/${encodeURIComponent(slug)}/`;
     (async () => {
       let data: Manifest;
@@ -246,20 +340,32 @@
         if (!response.ok) throw Error(`Manifest HTTP ${response.status}`);
         data = await response.json();
       } else {
+        const stackParams = new URLSearchParams({
+          ra: String(ra),
+          dec: String(dec),
+          fov: String(fov),
+          det: String(det),
+          max_frames: "80",
+        });
+        if (track && t0 !== undefined && t1 !== undefined) {
+          stackParams.set("track", track);
+          stackParams.set("t0", String(t0));
+          stackParams.set("t1", String(t1));
+        }
         data = {
           slug: "",
-          name: remoteName || m.selected_field(),
+          name: remoteName || view.name || m.selected_field(),
           ra,
           dec,
           fov_deg: fov,
           default_det: det,
           default_mode: "epoch",
+          ...(track ? { track } : {}),
           stacks: {
-            [String(det)]:
-              `${apiBase}/v1/stack?${new URLSearchParams({ ra: String(ra), dec: String(dec), fov: String(fov), det: String(det), max_frames: "80" })}`,
+            [String(det)]: `${apiBase}/v1/stack?${stackParams}`,
           },
           diff: {},
-          gaia: `${apiBase}/v1/gaia?${new URLSearchParams({ ra: String(ra), dec: String(dec), radius: String(Math.min(0.5, fov)) })}`,
+          gaia: track ? "" : `${apiBase}/v1/gaia?${new URLSearchParams({ ra: String(ra), dec: String(dec), radius: String(Math.min(0.5, fov)) })}`,
           field_notes: [],
           caveat: m.free_caveat(),
         };
@@ -357,10 +463,22 @@
   });
   $effect(() => {
     if (view.mode !== "diff" || !manifest) return;
+    const diffParams = new URLSearchParams({
+      ra: String(manifest.ra),
+      dec: String(manifest.dec),
+      fov: String(manifest.fov_deg),
+      det: String(view.det),
+      max_frames: "80",
+    });
+    if (manifest.track && view.t0 !== undefined && view.t1 !== undefined) {
+      diffParams.set("track", manifest.track);
+      diffParams.set("t0", String(view.t0));
+      diffParams.set("t1", String(view.t1));
+    }
     const root = manifest.slug ? `/data/targets/${manifest.slug}/` : "",
       filename = manifest.slug
         ? manifest.diff[String(view.det)]
-        : `${apiBase}/v1/diff?${new URLSearchParams({ ra: String(manifest.ra), dec: String(manifest.dec), fov: String(manifest.fov_deg), det: String(view.det), max_frames: "80" })}`;
+        : `${apiBase}/v1/diff?${diffParams}`;
     if (!filename) {
       diffError = m.diff_detector();
       return;
@@ -457,6 +575,10 @@
     view.dec = dec;
     if (fov !== undefined) view.fov = fov;
     view.target = "";
+    view.track = undefined;
+    view.name = undefined;
+    view.t0 = undefined;
+    view.t1 = undefined;
     view.t = undefined;
     view.a = undefined;
     view.b = undefined;
@@ -508,6 +630,10 @@
     searchAbort?.abort();
     resolving = false;
     view.target = slug;
+    view.track = undefined;
+    view.name = undefined;
+    view.t0 = undefined;
+    view.t1 = undefined;
     view.det = slug === "barnard" ? 4 : 6;
     view.mode = "epoch";
     view.t = undefined;
@@ -566,12 +692,32 @@
             ? { href: localizeHref("/comets"), label: m.moving_open_atlas() }
             : { href: localizeHref("/neo"), label: m.moving_open_neo() };
         searchMessage = m.moving_named({ name: result.name });
+        remoteName = result.name;
+        trackWindows = [];
+        trackError = "";
+        view.target = "";
+        view.track = result.track;
+        view.name = result.name;
+        view.ra = result.ra;
+        view.dec = result.dec;
+        view.t0 = undefined;
+        view.t1 = undefined;
+        view.mode = "epoch";
+        view.t = undefined;
+        view.a = undefined;
+        view.b = undefined;
         return;
       }
       remoteName = result.source === "SIMBAD" ? query : result.name;
+      trackWindows = [];
+      trackError = "";
       view.ra = result.ra;
       view.dec = result.dec;
       view.target = "";
+      view.track = undefined;
+      view.name = undefined;
+      view.t0 = undefined;
+      view.t1 = undefined;
       view.mode = "epoch";
       view.t = undefined;
       view.a = undefined;
@@ -792,6 +938,49 @@
             onopacity={setOpacity}
           />
         </details>{/if}
+      {#if view.track && !view.target}
+        <div class="track-controls" data-testid="track-controls">
+          <span class="track-badge mono">{m.track_badge()}</span>
+          {#if trackWindows.length}
+            <div class="track-window-row">
+              <button
+                type="button"
+                data-testid="track-prev"
+                disabled={trackLoading || trackWindowIndex <= 0}
+                onclick={() => trackWindowIndex > 0 && selectTrackWindow(trackWindows[trackWindowIndex - 1])}
+              >{m.track_prev()}</button>
+              <label class="mono">
+                {m.track_window()}
+                <select
+                  aria-label={m.track_window()}
+                  data-testid="track-window-select"
+                  value={trackWindowIndex >= 0 ? String(trackWindowIndex) : ""}
+                  onchange={(e) => {
+                    const idx = Number(e.currentTarget.value);
+                    if (Number.isInteger(idx) && trackWindows[idx]) selectTrackWindow(trackWindows[idx]);
+                  }}
+                >
+                  {#each trackWindows as w, i (w.t0 + "-" + w.t1)}
+                    <option value={String(i)}>
+                      {w.exposures
+                        ? m.track_window_option({ start: w.start, end: w.end, n: String(w.exposures), dets: w.detectors.join(",") })
+                        : m.track_window_fallback({ start: w.start, end: w.end })}
+                    </option>
+                  {/each}
+                </select>
+              </label>
+              <button
+                type="button"
+                data-testid="track-next"
+                disabled={trackLoading || trackWindowIndex < 0 || trackWindowIndex >= trackWindows.length - 1}
+                onclick={() => trackWindowIndex >= 0 && trackWindowIndex < trackWindows.length - 1 && selectTrackWindow(trackWindows[trackWindowIndex + 1])}
+              >{m.track_next()}</button>
+            </div>
+          {:else if trackLoading}
+            <span class="mono" role="status">{m.track_loading({ name: remoteName || view.name || view.track })}</span>
+          {/if}
+        </div>
+      {/if}
       <div class="toolbar">
         <ModeSwitch
           value={view.mode}
@@ -838,11 +1027,16 @@
           />{/key}
       {:else}<div class="empty-plate" role="status">
           <span class="mono"
-            >{error
-              ? m.load_failed()
-              : diffError ||
-                (view.mode === "diff" && !diff?.frames.length ? m.diff_loading() : !availableDiff ? m.diff_unavailable() : m.loading())}</span
-          >{#if error}<button onclick={() => retry++}>{m.retry()}</button><small
+            >{trackError
+              ? trackError
+              : trackLoading
+                ? m.track_loading({ name: remoteName || view.name || view.track || "" })
+                : error
+                  ? m.load_failed()
+                  : diffError ||
+                    (view.mode === "diff" && !diff?.frames.length ? m.diff_loading() : !availableDiff ? m.diff_unavailable() : view.track ? m.track_stack_loading({ name: remoteName || view.name || view.track }) : m.loading())}</span
+          >{#if trackError}<button onclick={() => trackRetry++}>{m.retry()}</button>
+          {:else if error}<button onclick={() => retry++}>{m.retry()}</button><small
               >{error}</small
             >{/if}
           {#if view.mode === "diff" && !error}<div class="empty-actions">
@@ -906,13 +1100,13 @@
               ? m.blink_explain()
               : m.same_stretch()}
         </p>
-        {#if gaiaState === "loading"}<p class="mono muted" role="status">{m.gaia_pending()}</p>
+        {#if !manifest?.track}{#if gaiaState === "loading"}<p class="mono muted" role="status">{m.gaia_pending()}</p>
         {:else if gaiaState === "failed"}<p class="mono" role="status">
             {m.loading_gaia()}
             <button onclick={() => gaiaRetry++}>{m.retry()}</button>
           </p>{:else if !star}<p class="mono muted">
             {m.no_gaia_target()}
-          </p>{/if}
+          </p>{/if}{/if}
         {#if selected && view.ui !== "lab"}<section class="selected-spectrum" bind:this={spectrumSection} data-testid="story-spectrum">
             <h2>{m.live_spectrum()}</h2>
             <p class="mono">
@@ -1323,6 +1517,42 @@
   }
   .embedded .explorer-grid {
     display: block;
+  }
+  .track-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--rule));
+    border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+  .track-badge {
+    font-size: 12px;
+    color: var(--accent-strong);
+  }
+  .track-window-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .track-window-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .track-window-row select {
+    max-width: min(340px, 72vw);
+  }
+  .track-window-row button {
+    font-size: 12px;
+    padding: 6px 10px;
   }
   .embed-brand {
     display: block;

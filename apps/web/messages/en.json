@@ -468,5 +468,17 @@
   "spectrum_reason_pixels": "{n} with too few valid pixels (saturated, masked or bright nebulosity)",
   "spectrum_reason_edge": "{n} too close to the detector edge",
   "spectrum_reason_other": "{n} could not be read",
-  "spectrum_mostly_saturated": "{n} of {count} points are saturated: this source is too bright for SPHEREx and its spectrum is not reliable"
+  "spectrum_mostly_saturated": "{n} of {count} points are saturated: this source is too bright for SPHEREx and its spectrum is not reliable",
+  "track_badge": "Moving target · JPL Horizons",
+  "track_loading": "Finding SPHEREx coverage windows for {name}…",
+  "track_stack_loading": "Stacking frames centered on {name}…",
+  "track_window": "45-day window",
+  "track_prev": "← Earlier",
+  "track_next": "Later →",
+  "track_window_option": "{start} → {end} ({n} exp · D{dets})",
+  "track_window_fallback": "{start} → {end}",
+  "track_no_coverage": "No SPHEREx exposures cover {name} in the indexed mission period.",
+  "track_windows_error": "Could not look up coverage windows for {name}.",
+  "guide_moving_title": "Moving object",
+  "guide_moving_body": "Centered frame by frame on the JPL Horizons ephemeris for this ≤ 45-day window. Switch windows or detectors above to follow it across the mission."
 }

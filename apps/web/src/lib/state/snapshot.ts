@@ -5,7 +5,7 @@ import type { View } from "./view.js";
 export function acquisitionKey(view: View): string {
   return JSON.stringify(view.target
     ? [view.target, view.det]
-    : ["", view.det, view.ra, view.dec, view.fov]);
+    : ["", view.det, view.track ? "" : view.ra, view.track ? "" : view.dec, view.fov, view.track ?? "", view.t0 ?? "", view.t1 ?? ""]);
 }
 
 /** Capture the displayed observation without mutating the request state. */

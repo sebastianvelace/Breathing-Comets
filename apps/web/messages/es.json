@@ -468,5 +468,17 @@
   "spectrum_reason_pixels": "{n} con muy pocos píxeles válidos (saturados, enmascarados o nebulosa brillante)",
   "spectrum_reason_edge": "{n} demasiado cerca del borde del detector",
   "spectrum_reason_other": "{n} no se pudieron leer",
-  "spectrum_mostly_saturated": "{n} de {count} puntos están saturados: esta fuente es demasiado brillante para SPHEREx y su espectro no es confiable"
+  "spectrum_mostly_saturated": "{n} de {count} puntos están saturados: esta fuente es demasiado brillante para SPHEREx y su espectro no es confiable",
+  "track_badge": "Objeto móvil · JPL Horizons",
+  "track_loading": "Buscando ventanas de cobertura en SPHEREx para {name}…",
+  "track_stack_loading": "Apilando cuadros centrados en {name}…",
+  "track_window": "Ventana de 45 días",
+  "track_prev": "← Anterior",
+  "track_next": "Siguiente →",
+  "track_window_option": "{start} → {end} ({n} exp · D{dets})",
+  "track_window_fallback": "{start} → {end}",
+  "track_no_coverage": "Ninguna exposición de SPHEREx cubre a {name} en el período indexado.",
+  "track_windows_error": "No se pudieron consultar las ventanas de cobertura para {name}.",
+  "guide_moving_title": "Objeto móvil",
+  "guide_moving_body": "Centrado cuadro a cuadro con la efeméride de JPL Horizons en esta ventana de ≤ 45 días. Cambia de ventana o detector arriba para seguirlo a lo largo de la misión."
 }

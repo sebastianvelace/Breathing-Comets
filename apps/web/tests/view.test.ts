@@ -29,6 +29,17 @@ describe("shared scientific view", () => {
     expect(serializeView(v).get("ra")).toBe("133.759765");
     expect(serializeView(v).get("t")).toBe("61041.125");
   });
+  it("round trips moving-target tracking parameters and 45-day window bounds", () => {
+    const v = parseView(
+      new URLSearchParams("track=DES%3D29P%3B+CAP&name=29P%2FSchwassmann-Wachmann+1&ra=173.150000&dec=-2.740000&det=5&t0=61016.500&t1=61033.500"),
+    );
+    expect(v.target).toBe("");
+    expect(v.track).toBe("DES=29P; CAP");
+    expect(v.name).toBe("29P/Schwassmann-Wachmann 1");
+    expect(v.t0).toBe(61016.5);
+    expect(v.t1).toBe(61033.5);
+    expect(parseView(serializeView(v))).toEqual(v);
+  });
   it("rejects nonfinite numbers and bounds coordinates", () => {
     const v = parseView(
       new URLSearchParams("ra=-1&dec=100&det=200&fov=NaN&t=Infinity"),
