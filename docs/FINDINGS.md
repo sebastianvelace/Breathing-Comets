@@ -70,6 +70,8 @@ Everything else (no emoji, no stock icons, no NASA logos, no generated imagery, 
 
 ## 7. Test findings
 
+- **Gaia DR3 provider order inverted (2026-12-05):** Across six validation cones (`docs/verification/gaia-gavo-validation-2026-12-05.json`, including galactic plane `l=60, b=0` and Baade's Window with 6,239 sources), GAVO `gaia.dr3lite` matched ESA `gaiadr3.gaia_source` identically (100 % source ID match, 0.0 mas position difference, ≤ 0.000793 mas/yr proper motion difference) while responding in 5.0–10.0 s versus ESA's 6.3–13.9 s (which exceeded the 4 s ESA budget). `spxcore.known.gaia` now queries GAVO first (15 s budget) with ESA as fallback (4 s budget), verified in `tests/test_gaia_recovery.py`.
+
 - `comet-detail.spec.ts` failed twice on production and passed locally. Cause: the prerendered HTML is interactive before Svelte hydrates, so a key press on the wavelength slider is lost when hydration is slow (local hydrates instantly). First attempt (poll instead of immediate read) did not fix it; the test now retries Home/End until the handler is attached (`toPass`). Product behaviour unchanged: a very early key press before hydration is ignored, as with any hydrated page.
 - Production E2E after the final push: landing, comets, comet-detail and neo suites pass (see STATUS).
 

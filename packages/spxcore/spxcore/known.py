@@ -203,13 +203,11 @@ async def gaia(ra, dec, radius=0.25, gmax=19):
                 f"WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra},{dec},{radius})) "
                 f"AND phot_g_mean_mag<{float(gmax)}")
     # Every provider serves Gaia DR3 (never another release), and an HTTP-200 TAP error
-    # document is never mistaken for a successful empty cone. ARI Heidelberg was dropped in
-    # December 2026 when it replaced DR3 with DR4. GAVO's dr3lite returned the same 222
-    # sources as ESA in a test cone, with identical positions and proper motions within 0.001 mas/yr.
-    providers = (("https://gea.esac.esa.int/tap-server/tap/sync", "gaiadr3.gaia_source", 4),
-                 ("https://dc.zah.uni-heidelberg.de/tap/sync", "gaia.dr3lite", 15))
-    # GAVO answered a 43″ cone in 8.9 s while ESA returned 503 (5 Dec 2026). Catalogues are cached
-    # per cone, so a slower first answer is better than a missing marker.
+    # document is never mistaken for a successful empty cone. GAVO dr3lite is queried first
+    # after matching ESA across 6 diverse cones (max 0.0 mas position, <=0.0008 mas/yr PM);
+    # ESA remains the fallback when GAVO fails or times out.
+    providers = (("https://dc.zah.uni-heidelberg.de/tap/sync", "gaia.dr3lite", 15),
+                 ("https://gea.esac.esa.int/tap-server/tap/sync", "gaiadr3.gaia_source", 4))
     failure = None
     async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
         for endpoint, table, budget in providers:

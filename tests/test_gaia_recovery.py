@@ -40,13 +40,13 @@ def test_same_dr3_query_recovers_from_primary_failure(monkeypatch, failure):
     mock_client(monkeypatch, answer)
     result = asyncio.run(known.gaia(10.684708, 41.26875))
     assert len(requests) == 2
-    # The mirror asks the same cone of the same DR3 release, from its own table name.
-    assert requests[0].url.params["QUERY"].replace("gaiadr3.gaia_source", "gaia.dr3lite") == requests[1].url.params["QUERY"]
-    assert "gaiadr3.gaia_source " in requests[0].url.params["QUERY"]
+    # GAVO dr3lite is queried first; on failure, the ESA fallback asks the same DR3 cone.
+    assert requests[0].url.params["QUERY"].replace("gaia.dr3lite", "gaiadr3.gaia_source") == requests[1].url.params["QUERY"]
+    assert "gaia.dr3lite " in requests[0].url.params["QUERY"]
     assert result[0]["source_id"] == "4472832130942575872"
     assert result[0]["pmra"] is None and result[0]["parallax"] is None
     assert result[0]["pmdec"] == 2.5 and result[0]["ref_epoch"] == 2016.0
-    assert result[0]["catalog_url"] == "https://dc.zah.uni-heidelberg.de/tap/sync"
+    assert result[0]["catalog_url"] == "https://gea.esac.esa.int/tap-server/tap/sync"
 
 
 def test_successful_primary_does_not_query_mirror(monkeypatch):
@@ -59,6 +59,8 @@ def test_successful_primary_does_not_query_mirror(monkeypatch):
     mock_client(monkeypatch, answer)
     assert asyncio.run(known.gaia(10, 41)) == []
     assert len(requests) == 1
+    assert str(requests[0].url).startswith("https://dc.zah.uni-heidelberg.de/tap/sync")
+    assert "gaia.dr3lite " in requests[0].url.params["QUERY"]
 
 
 def test_failed_catalog_is_not_cached_as_an_empty_sky(monkeypatch, tmp_path):
