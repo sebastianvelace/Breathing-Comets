@@ -7,9 +7,11 @@ import subprocess
 
 import numpy as np
 import pytest
+from astropy.time import Time
 from astropy.wcs import WCS
 from spxcore import ephem, known
 from spxcore.config import ROOT, STATIC_DIR
+from spxcore.index import get_index
 
 TARGETS = [t["slug"] for t in known.targets()]
 
@@ -101,9 +103,15 @@ def test_wise0855_grid_uses_propagated_reference_position():
 
 
 def test_r_dra_samples_full_baseline():
+    # SPHEREx did not observe R Draconis with detector D6 after 12 Jun 2026
+    # (confirmed in the index updated through 26 Oct 2026), so the full baseline
+    # check compares against the latest D6 date present in the exposure index.
+    target = next(t for t in known.targets() if t["slug"] == "r-dra")
+    ra, dec = target["pos_2026_01_01"]
+    latest_d6 = Time(max(row["mjd"] for row in get_index().query(ra, dec, det=6)), format="mjd", scale="utc").isot[:10]
     header, _ = read_stack(STATIC_DIR / "targets/r-dra/D6.spxf.gz")
     assert header["frames"][0]["date"][:10] <= "2025-04-30"
-    assert header["frames"][-1]["date"][:10] >= "2026-09-01"
+    assert header["frames"][-1]["date"][:10] >= latest_d6
     assert len(header["visits"]) > 2
 
 
