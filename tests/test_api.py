@@ -74,3 +74,37 @@ def test_spectrum_cache_keeps_deterministic_rejections_only(client, monkeypatch,
     monkeypatch.setattr(main.spectrum, "stream_spectrum", fake_stream)
     assert client.get("/v1/spectrum?ra=10&dec=10").status_code == 200
     assert any((tmp_path / "api" / "spectrum").glob("*.ndjson")) is cached
+
+
+def test_spectrum_cache_key_includes_index_and_calibration_versions(client, monkeypatch, tmp_path):
+    from services.api.app import main, science
+
+    monkeypatch.setattr(science, "CACHE_DIR", tmp_path)
+    rows = [{"obs_id": "o0", "det": 1, "mjd": 61000.0, "visit": 0, "collection": "dr1"}]
+    index = main.get_index()
+    monkeypatch.setattr(index, "query", lambda *a: rows)
+    monkeypatch.setattr(science, "catalog", lambda *a: _coro([]))
+    monkeypatch.setattr(science, "point_motion", lambda *a: _coro(None))
+    calls = 0
+
+    async def fake_stream(selected, *a, **k):
+        nonlocal calls
+        calls += 1
+        yield {"obs_id": "o0", "det": 1, "lam_um": 1.0, "flux_mjy": float(calls), "err_mjy": 0.1}
+
+    monkeypatch.setattr(main.spectrum, "stream_spectrum", fake_stream)
+    assert client.get("/v1/spectrum?ra=10&dec=10").status_code == 200
+    assert client.get("/v1/spectrum?ra=10&dec=10").status_code == 200
+    assert calls == 1
+
+    monkeypatch.setattr(index, "version", "999999:62000.000000")
+    assert client.get("/v1/spectrum?ra=10&dec=10").status_code == 200
+    assert calls == 2
+
+    monkeypatch.setattr(main.calib, "SWCS", "cal-swcs-v6-test")
+    assert client.get("/v1/spectrum?ra=10&dec=10").status_code == 200
+    assert calls == 3
+
+
+async def _coro(value):
+    return value

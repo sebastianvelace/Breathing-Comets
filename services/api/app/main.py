@@ -170,7 +170,7 @@ async def diff(ra: Ra, dec: Dec, fov: Annotated[float, Query(ge=.05, le=.5)] = .
 async def forced_spectrum(ra: Ra, dec: Dec, t0: Mjd = None, t1: Mjd = None,
                          track: str | None = Query(default=None, max_length=100)):
     validate_interval(t0, t1)
-    path = science.cache_path("spectrum", [ra, dec, t0, t1, track, calib.SWCS, 2], ".ndjson")
+    path = science.cache_path("spectrum", [ra, dec, t0, t1, track, get_index().version, calib.SWCS, 2], ".ndjson")
     if path.is_file():
         return FileResponse(path, media_type="application/x-ndjson", headers={"Cache-Control": "public, max-age=86400", "Content-Encoding": "identity"})
 

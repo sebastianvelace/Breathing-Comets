@@ -72,7 +72,7 @@ async def catalog(ra, dec, radius, gmax=19):
 
 
 async def describe_rows(ra, dec, det, t0=None, t1=None):
-    key = cache_path("exposures", [ra, dec, str(det), t0, t1, calib.SWCS])
+    key = cache_path("exposures", [ra, dec, str(det), t0, t1, get_index().version, calib.SWCS])
     if key.is_file():
         return json.loads(key.read_text())
     rows = await asyncio.to_thread(get_index().query, ra, dec, det, t0, t1)
@@ -133,7 +133,7 @@ async def tracked_rows(ra, dec, detector, t0, t1, track):
 
 
 async def build_stack(ra, dec, fov, detector, t0, t1, max_frames, include_var, track, difference=False):
-    path = cache_path("diff" if difference else "stack", [ra, dec, fov, detector, t0, t1, max_frames, include_var, track, calib.SWCS, 2], ".spxf.gz")
+    path = cache_path("diff" if difference else "stack", [ra, dec, fov, detector, t0, t1, max_frames, include_var, track, get_index().version, calib.SWCS, 2], ".spxf.gz")
     if path.is_file():
         return path
     async with STACK_LIMIT:

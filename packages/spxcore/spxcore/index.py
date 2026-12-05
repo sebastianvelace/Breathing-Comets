@@ -47,6 +47,8 @@ class ExposureIndex:
                 columns[name] = pa.chunked_array(a.chunks + b.chunks)
             table = pa.table(columns)
         self.table = table
+        max_t = float(self.table["t_min"].to_numpy().max()) if self.table.num_rows else 0.0
+        self.version = f"{self.table.num_rows}:{max_t:.6f}"
         self.corners = np.column_stack([self.table[f"c{i}"].to_numpy() for i in range(8)]).reshape(-1, 4, 2)
         centers = unit_vectors(self.corners[..., 0], self.corners[..., 1]).mean(axis=1)
         centers /= np.linalg.norm(centers, axis=1)[:, None]
