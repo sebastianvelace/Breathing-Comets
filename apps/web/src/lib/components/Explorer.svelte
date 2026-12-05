@@ -529,10 +529,11 @@
     e.preventDefault();
     searchAbort?.abort();
     resolving = false;
+    const normalizeLocal = (s: string) => s.toLowerCase().replace(/[’']/g, "'").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
     const query = search.trim(),
-      q = query.toLowerCase(),
+      q = normalizeLocal(query),
       target = targets.find(
-        (t) => t.slug === q || t.name.toLowerCase().includes(q),
+        (t) => t.slug === q || normalizeLocal(t.name).includes(q),
       );
     if (target && q) {
       choose(target.slug);

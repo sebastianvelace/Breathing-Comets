@@ -72,6 +72,12 @@ test("terms and privacy exist in both languages and are linked from every footer
   }
   await page.goto("/terms");
   await expect(page.getByTestId("legal-page")).toContainText("not operated, endorsed, sponsored or reviewed by NASA");
+  await page.goto("/privacy");
+  await expect(page.getByTestId("legal-page")).toContainText("Cloudflare Web Analytics");
+  await expect(page.getByTestId("legal-page")).toContainText("--no-access-log");
+  await page.goto("/es/privacy");
+  await expect(page.getByTestId("legal-page")).toContainText("Cloudflare Web Analytics");
+  await expect(page.getByTestId("legal-page")).not.toContainText("ni analítica");
   for (const path of ["/", "/explore?target=barnard", "/comets", "/comets/3i-atlas", "/neo", "/method", "/about"]) {
     await page.goto(path);
     const links = page.getByTestId("legal-links").first();

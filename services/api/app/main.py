@@ -119,7 +119,8 @@ async def health():
 
 @app.get("/v1/resolve")
 async def resolve(q: str = Query(min_length=1, max_length=200)):
-    path = science.cache_path("resolve", q)
+    key = " ".join(q.split()).lower()
+    path = science.cache_path("resolve", key)
     if path.is_file() and time.time()-path.stat().st_mtime < 30*86400:
         return JSONResponse(json.loads(path.read_text()), headers={"Cache-Control": "public, max-age=2592000"})
     try:

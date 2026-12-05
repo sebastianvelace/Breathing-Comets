@@ -149,3 +149,4 @@ def test_dockerignore_keeps_api_inputs_and_excludes_bloat():
                     assert not _match_dockerignore(rel, rules), f"{rel} inside {src} is ignored by .dockerignore"
     for excluded in ("video/film/shot.mp4", "apps/web/src/routes/+page.svelte", "apps/web/node_modules/svelte/package.json", "apps/web/build/index.html", "data/cache/test.json", "docs/BUILD.md"):
         assert _match_dockerignore(excluded, rules), f"{excluded} should be excluded by .dockerignore"
+    assert '"--no-access-log"' in (ROOT / "services/api/Dockerfile").read_text()

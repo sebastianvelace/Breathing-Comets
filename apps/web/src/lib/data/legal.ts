@@ -3,7 +3,7 @@
 export type LegalSection = { h: string; p: string[] };
 export type LegalDoc = { title: string; intro: string; sections: LegalSection[] };
 
-export const updated = "2026-11-15";
+export const updated = "2026-12-05";
 export const repo = "https://github.com/sebastianvelace/Breathing-Comets";
 export const issues = repo + "/issues";
 
@@ -142,12 +142,13 @@ const termsEs: LegalDoc = {
 const privacyEn: LegalDoc = {
   title: "Privacy notice",
   intro:
-    "Breathing Comets is designed to work without collecting personal data. This notice explains exactly what is and is not processed when you use the site.",
+    "Breathing Comets is designed to work without user accounts or tracking cookies. This notice explains honestly what analytics, sky queries and connection data are processed when you use the site.",
   sections: [
     {
-      h: "1. What we do not collect",
+      h: "1. Analytics and what we do not collect",
       p: [
-        "There are no accounts, sign-ups, forms, advertising, analytics, tracking pixels or third-party cookies. We do not sell, rent or share personal data, and we do not build profiles of visitors.",
+        "There are no user accounts, sign-ups, forms, advertising, tracking pixels or third-party cookies. We do not sell, rent or share personal data, and we do not build visitor profiles.",
+        "To measure aggregate traffic without cookies or cross-site tracking, our hosting provider Cloudflare Pages runs Cloudflare Web Analytics, which receives standard page views, referrer, browser type and approximate country metrics. We do not combine those metrics with API queries.",
       ],
     },
     {
@@ -157,10 +158,10 @@ const privacyEn: LegalDoc = {
       ],
     },
     {
-      h: "3. What our servers receive",
+      h: "3. What the Explorer sends and what our servers keep",
       p: [
-        "To answer a request, the API receives what you ask for: a sky position, an object name you search, a position you click, a detector and a date range. These sky queries are not linked to any identity. Responses may be cached by sky position to make later requests faster.",
-        "Like any website, our hosting providers, Cloudflare (website) and Fly.io (API), process technical connection data such as IP address, browser user agent, requested address and time, in order to deliver the site and protect it from abuse. They handle these data under their own privacy policies; we do not use them to identify visitors.",
+        "Precomputed views for the five featured targets load static files without calling the query API. When you search another object, click to measure a spectrum or request an arbitrary field, the Explorer sends the queried object name or sky coordinates, detector, field size and date range to our API (api.breathingcomets.org).",
+        "To minimize retention, the API server disables application HTTP access logs (--no-access-log) and does not log searched target names alongside visitor identities. Cached results are stored on disk keyed only by a cryptographic hash of the normalized sky/target parameters, without IP addresses or cookies. For rate limiting (30 requests per minute on stack and spectrum endpoints), Fly.io and the API hold client IP timestamps in volatile memory for at most 60 seconds. Hosting providers Cloudflare (website) and Fly.io (API) also process transient technical connection data under their own privacy policies to deliver the site and prevent abuse.",
       ],
     },
     {
@@ -179,7 +180,7 @@ const privacyEn: LegalDoc = {
     {
       h: "6. Children and your rights",
       p: [
-        "The site is suitable for all ages and does not knowingly collect personal data from anyone. Because we hold no personal data about you, there is nothing for us to access, correct or delete; requests about hosting logs can be directed to the providers named above.",
+        "The site is suitable for all ages and does not knowingly collect personal accounts or profiles. Requests regarding infrastructure connection logs or aggregate web analytics can be directed to Cloudflare or Fly.io under their respective privacy policies, or raised with us on GitHub.",
       ],
     },
     {
@@ -194,12 +195,13 @@ const privacyEn: LegalDoc = {
 const privacyEs: LegalDoc = {
   title: "Aviso de privacidad",
   intro:
-    "Breathing Comets está diseñado para funcionar sin recopilar datos personales. Este aviso explica exactamente qué se procesa y qué no cuando usas el sitio.",
+    "Breathing Comets está diseñado para funcionar sin cuentas de usuario ni cookies de seguimiento. Este aviso explica con honestidad qué analítica, consultas del cielo y datos de conexión se procesan al usar el sitio.",
   sections: [
     {
-      h: "1. Lo que no recopilamos",
+      h: "1. Analítica y lo que no recopilamos",
       p: [
-        "No hay cuentas, registros, formularios, publicidad, analítica, píxeles de seguimiento ni cookies de terceros. No vendemos, alquilamos ni compartimos datos personales, ni creamos perfiles de los visitantes.",
+        "No hay cuentas, registros, formularios, publicidad, píxeles de seguimiento ni cookies de terceros. No vendemos, alquilamos ni compartimos datos personales, ni creamos perfiles de los visitantes.",
+        "Para medir el tráfico agregado sin cookies ni seguimiento entre sitios, nuestro proveedor Cloudflare Pages utiliza Cloudflare Web Analytics, que recoge vistas de página agregadas, origen de referencia, tipo de navegador y país aproximado. No cruzamos esas métricas con las consultas a la API.",
       ],
     },
     {
@@ -209,10 +211,10 @@ const privacyEs: LegalDoc = {
       ],
     },
     {
-      h: "3. Lo que reciben nuestros servidores",
+      h: "3. Qué envía el visor y qué conservan nuestros servidores",
       p: [
-        "Para responder una solicitud, la API recibe lo que pides: una posición en el cielo, el nombre de un objeto que buscas, una posición en la que haces clic, un detector y un rango de fechas. Estas consultas del cielo no se vinculan a ninguna identidad. Las respuestas pueden guardarse en caché por posición en el cielo para que las siguientes solicitudes sean más rápidas.",
-        "Como en cualquier sitio web, nuestros proveedores de alojamiento, Cloudflare (sitio web) y Fly.io (API), procesan datos técnicos de conexión como la dirección IP, el agente de usuario del navegador, la dirección solicitada y la hora, para entregar el sitio y protegerlo de abusos. Ellos tratan esos datos según sus propias políticas de privacidad; nosotros no los usamos para identificar a los visitantes.",
+        "Los cinco objetivos preparados cargan archivos estáticos sin llamar a la API de consultas. Cuando buscas otro objeto, haces clic para medir un espectro o pides un campo arbitrario, el visor envía el nombre consultado o las coordenadas en el cielo, el detector, el tamaño de campo y el rango de fechas a nuestra API (api.breathingcomets.org).",
+        "Para minimizar lo registrado, el servidor de la API desactiva el registro de accesos HTTP (--no-access-log) y no guarda nombres buscados junto con identidades de visitantes. Los resultados en caché se almacenan en disco identificados solo por un hash criptográfico de los parámetros normalizados de cielo u objeto, sin direcciones IP ni cookies. Para el límite de frecuencia (30 peticiones por minuto en pilas y espectros), Fly.io y la API conservan marcas de tiempo por IP únicamente en memoria volátil durante un máximo de 60 segundos. Los proveedores Cloudflare (sitio web) y Fly.io (API) también procesan datos técnicos transitorios de conexión bajo sus propias políticas de privacidad para entregar el sitio y evitar abusos.",
       ],
     },
     {
@@ -231,7 +233,7 @@ const privacyEs: LegalDoc = {
     {
       h: "6. Menores y tus derechos",
       p: [
-        "El sitio es apto para todas las edades y no recopila a sabiendas datos personales de nadie. Como no guardamos datos personales tuyos, no hay nada que consultar, corregir o eliminar de nuestra parte; las solicitudes sobre los registros de alojamiento pueden dirigirse a los proveedores mencionados arriba.",
+        "El sitio es apto para todas las edades y no recopila cuentas ni perfiles personales. Las solicitudes sobre registros de infraestructura o analítica agregada pueden dirigirse a Cloudflare o Fly.io según sus políticas de privacidad, o plantearse en nuestro repositorio de GitHub.",
       ],
     },
     {
