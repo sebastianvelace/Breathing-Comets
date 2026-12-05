@@ -50,8 +50,12 @@ async def stream_spectrum(exposures, ra, dec, pm=None, concurrency=32, neighbors
             try:
                 return await measure(exposure, ra, dec, pm, neighbors)
             except (ValueError, KeyError, RuntimeError, OSError, TimeoutError, BaseError, np.linalg.LinAlgError) as exc:
+                # A property of the pixels (edge, too few valid pixels) gives the same answer on every
+                # request; a network or storage failure may not, so it must never be cached.
+                deterministic = isinstance(exc, (ValueError, KeyError, np.linalg.LinAlgError))
                 return {"obs_id": exposure["obs_id"], "det": exposure["det"],
-                        "error": {"code": "MEASUREMENT_UNAVAILABLE", "message": str(exc)}}
+                        "error": {"code": "MEASUREMENT_UNAVAILABLE", "message": str(exc),
+                                  "transient": not deterministic}}
 
     tasks = [asyncio.create_task(bounded(e)) for e in exposures]
     try:

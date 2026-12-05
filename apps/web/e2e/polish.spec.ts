@@ -89,3 +89,25 @@ test("no NASA logo or insignia image is served on the product pages", async ({ p
     for (const s of sources) expect(s.toLowerCase(), path).not.toMatch(/nasa[-_ ]?(logo|meatball|insignia|worm)|meatball/);
   }
 });
+
+test("a sparse spectrum explains why exposures are missing and flags saturation", async ({ page }) => {
+  const lines = [
+    { type: "status", stage: "reading_pixels", exposures: 4 },
+    { obs_id: "a", det: 4, lam_um: 2.5, flux_mjy: 900, err_mjy: 9, sat: true, mjd: 61000 },
+    { obs_id: "b", det: 4, error: { code: "MEASUREMENT_UNAVAILABLE", message: "Insufficient valid pixels for forced photometry", transient: false } },
+    { obs_id: "c", det: 4, error: { code: "MEASUREMENT_UNAVAILABLE", message: "Insufficient valid pixels for forced photometry", transient: false } },
+    { obs_id: "d", det: 4, error: { code: "MEASUREMENT_UNAVAILABLE", message: "Source outside the reliable detector interior", transient: false } },
+    { type: "complete", points: 1, rejected: 3 },
+  ];
+  await page.route(/\/v1\/spectrum\?/, (route) =>
+    route.fulfill({ contentType: "application/x-ndjson", body: lines.map((l) => JSON.stringify(l)).join("\n") + "\n" }));
+  await page.setViewportSize({ width: 1366, height: 860 });
+  await page.goto("/explore?target=wise-0855&ui=story");
+  await expect.poll(async () => Number(await page.getByTestId("timeline").getAttribute("data-frame-count"))).toBeGreaterThan(0);
+  const box = (await page.locator("canvas").first().boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.4);
+  const detail = page.getByTestId("spectrum-detail");
+  await expect(detail).toContainText("1 of 1 points are saturated");
+  await expect(detail).toContainText("2 with too few valid pixels");
+  await expect(detail).toContainText("1 too close to the detector edge");
+});

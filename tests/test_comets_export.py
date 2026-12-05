@@ -86,9 +86,9 @@ def test_no_non_finite_numbers(atlas):
     walk(atlas)
 
 
-def test_export_is_reproducible(atlas):
+def test_export_is_reproducible(atlas, tmp_path):
     before = json.loads(INDEX.read_text())
-    subprocess.run([sys.executable, str(ROOT / "pipelines/export_comets.py")], check=True, capture_output=True)
-    after = json.loads(INDEX.read_text())
+    subprocess.run([sys.executable, str(ROOT / "pipelines/export_comets.py"), str(tmp_path / "index.json")], check=True, capture_output=True)
+    after = json.loads((tmp_path / "index.json").read_text())
     before.pop("generated"), after.pop("generated")
     assert before == after

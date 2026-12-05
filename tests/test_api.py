@@ -49,3 +49,28 @@ def test_declared_spectrum_has_no_aperture_parameter(client):
     schema = client.get("/openapi.json").json()
     parameters = schema["paths"]["/v1/spectrum"]["get"]["parameters"]
     assert {p["name"] for p in parameters} == {"ra", "dec", "t0", "t1", "track"}
+
+
+@pytest.mark.parametrize("transient, cached", [(False, True), (True, False)])
+def test_spectrum_cache_keeps_deterministic_rejections_only(client, monkeypatch, tmp_path, transient, cached):
+    from services.api.app import main, science
+
+    monkeypatch.setattr(science, "CACHE_DIR", tmp_path)
+    rows = [{"obs_id": f"o{i}", "det": 1, "mjd": 61000.0 + i, "visit": i, "collection": "dr1"} for i in range(2)]
+    monkeypatch.setattr(main.get_index(), "query", lambda *a: rows)
+
+    async def no_neighbors(*a):
+        return []
+
+    async def no_motion(*a):
+        return None
+
+    async def fake_stream(selected, *a, **k):
+        yield {"obs_id": "o0", "det": 1, "lam_um": 1.0, "flux_mjy": 1.0, "err_mjy": 0.1}
+        yield {"obs_id": "o1", "det": 1, "error": {"code": "MEASUREMENT_UNAVAILABLE",
+                                                     "message": "edge", "transient": transient}}
+    monkeypatch.setattr(science, "catalog", no_neighbors)
+    monkeypatch.setattr(science, "point_motion", no_motion)
+    monkeypatch.setattr(main.spectrum, "stream_spectrum", fake_stream)
+    assert client.get("/v1/spectrum?ra=10&dec=10").status_code == 200
+    assert any((tmp_path / "api" / "spectrum").glob("*.ndjson")) is cached

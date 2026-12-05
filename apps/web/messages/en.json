@@ -458,5 +458,9 @@
   "legal_updated": "Last updated: {date}",
   "legal_contact": "Open an issue on GitHub",
   "nav_github": "Source code on GitHub",
-  "legal_not_nasa": "Independent project · not affiliated with or endorsed by NASA or any agency"
+  "legal_not_nasa": "Independent project · not affiliated with or endorsed by NASA or any agency",
+  "spectrum_reason_pixels": "{n} with too few valid pixels (saturated, masked or bright nebulosity)",
+  "spectrum_reason_edge": "{n} too close to the detector edge",
+  "spectrum_reason_other": "{n} could not be read",
+  "spectrum_mostly_saturated": "{n} of {count} points are saturated: this source is too bright for SPHEREx and its spectrum is not reliable"
 }

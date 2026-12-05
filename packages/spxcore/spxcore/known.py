@@ -104,7 +104,14 @@ async def resolve(query):
         try:
             return await resolve_sesame(query)
         except ValueError:
+            pass
+        try:
             return await resolve_moving(query)
+        except ValueError as exc:
+            # Keep an ambiguity list, which helps the user; otherwise say where we looked.
+            if "ambiguous:" in str(exc):
+                raise
+            raise ValueError("No object with this name in SIMBAD, Sesame or JPL SBDB") from exc
     row = rows[0]
     ra, dec = float(row["ra"]), float(row["dec"])
     pmra, pmdec = _nullable_number(row.get("pmra")), _nullable_number(row.get("pmdec"))
@@ -191,21 +198,26 @@ async def first_working_track(candidates, mjd):
 async def gaia(ra, dec, radius=0.25, gmax=19):
     if not (0 <= ra < 360 and -90 <= dec <= 90 and 0 < radius <= 0.5):
         raise ValueError("Invalid Gaia cone")
-    adql = ("SELECT source_id,ra,dec,pmra,pmdec,parallax,phot_g_mean_mag FROM gaiadr3.gaia_source "
-            f"WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra},{dec},{radius})) "
-            f"AND phot_g_mean_mag<{float(gmax)}")
-    # Both services expose the same DR3 table. Never substitute another release
-    # or mistake an HTTP-200 TAP error document for a successful empty cone.
-    providers = (("https://gea.esac.esa.int/tap-server/tap/sync", 4),
-                 ("https://gaia.ari.uni-heidelberg.de/tap/sync", 8))
+    def adql(table):
+        return ("SELECT source_id,ra,dec,pmra,pmdec,parallax,phot_g_mean_mag FROM " + table + " "
+                f"WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra},{dec},{radius})) "
+                f"AND phot_g_mean_mag<{float(gmax)}")
+    # Every provider serves Gaia DR3 (never another release), and an HTTP-200 TAP error
+    # document is never mistaken for a successful empty cone. ARI Heidelberg was dropped in
+    # December 2026 when it replaced DR3 with DR4. GAVO's dr3lite returned the same 222
+    # sources as ESA in a test cone, with identical positions and proper motions within 0.001 mas/yr.
+    providers = (("https://gea.esac.esa.int/tap-server/tap/sync", "gaiadr3.gaia_source", 4),
+                 ("https://dc.zah.uni-heidelberg.de/tap/sync", "gaia.dr3lite", 15))
+    # GAVO answered a 43″ cone in 8.9 s while ESA returned 503 (5 Dec 2026). Catalogues are cached
+    # per cone, so a slower first answer is better than a missing marker.
     failure = None
-    async with httpx.AsyncClient(timeout=8, follow_redirects=True) as client:
-        for endpoint, budget in providers:
+    async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+        for endpoint, table, budget in providers:
             try:
                 async with asyncio.timeout(budget):
                     response = await client.get(endpoint, params={
                         "REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv",
-                        "MAXREC": "100001", "QUERY": adql})
+                        "MAXREC": "100001", "QUERY": adql(table)})
                     response.raise_for_status()
                     return _gaia_catalog(response.text, endpoint)
             except (httpx.HTTPError, ValueError, TypeError, csv.Error, TimeoutError) as exc:

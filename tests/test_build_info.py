@@ -18,7 +18,11 @@ def build():
 
 def test_values_match_their_sources():
     b = build()
-    assert b["exposure_index"]["rows_d4_d6"] == pq.ParquetFile(ROOT / "data/spherex_exposures_d456_dr1_qr3.parquet").metadata.num_rows
+    base = pq.ParquetFile(ROOT / "data/spherex_exposures_d456_dr1_qr3.parquet").metadata.num_rows
+    update = ROOT / "data/spherex_exposures_update.parquet"
+    added = pq.ParquetFile(update).metadata.num_rows if update.is_file() else 0
+    assert b["exposure_index"]["base_rows"] == base and b["exposure_index"]["update_rows"] == added
+    assert b["exposure_index"]["rows_d4_d6"] == base + added
     raw = gzip.decompress((STATIC / "targets/barnard/D4.spxf.gz").read_bytes())
     length = struct.unpack_from("<4sHHII", raw)[3]
     assert b["data_version"] == json.loads(raw[16:16 + length])["data_version"]
@@ -36,10 +40,10 @@ def test_git_commit_is_a_real_commit():
     assert subprocess.run(["git", "cat-file", "-t", commit], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip() == "commit"
 
 
-def test_regeneration_changes_only_time_and_commit():
+def test_regeneration_changes_only_time_and_commit(tmp_path):
     before = build()
-    subprocess.run([sys.executable, str(ROOT / "pipelines/build_info.py")], check=True, capture_output=True)
-    after = build()
+    subprocess.run([sys.executable, str(ROOT / "pipelines/build_info.py"), str(tmp_path / "build.json")], check=True, capture_output=True)
+    after = json.loads((tmp_path / "build.json").read_text())
     for doc in (before, after):
         doc.pop("generated"), doc.pop("git")
     assert before == after

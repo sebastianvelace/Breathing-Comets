@@ -47,7 +47,8 @@
         height: 220,
         legend: { show: false },
         cursor: { show: false },
-        scales: { x: { time: false } },
+        // SPHEREx covers 0.75–5.0 µm; a fixed axis keeps sparse spectra readable.
+        scales: { x: { time: false, range: [0.7, 5.1] } },
         series: [
           {},
           {

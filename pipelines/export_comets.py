@@ -8,7 +8,7 @@ Every number is copied from the retained research CSVs in ``data/derived/comets/
 * ``marginal``          3 <= S/N_det < 5
 * ``not_detected``      S/N_det < 3
 
-Usage: ``python pipelines/export_comets.py``
+Usage: ``python pipelines/export_comets.py [output path]`` (tests write to a temporary path)
 """
 
 import csv
@@ -60,7 +60,8 @@ def status(snr, chi2):
     return "marginal" if snr >= 3 else "not_detected"
 
 
-def main():
+def main(path=None):
+    path = Path(path) if path else OUT
     co = {r["name"]: r for r in rows("co_census_final.csv")}
     h2o = {r["name"]: r for r in rows("h2o_census.csv")}
     aperture = {r["name"]: r for r in rows("q_vs_aperture.csv")}
@@ -141,10 +142,12 @@ def main():
         "pending": [{"id": "3i-atlas_h2o_2025-08",
                      "reason": "no retained CSV or reproducible script output for the August 2025 H2O fit; the guide cites 4.0e26 against 3.2e26 (Lisse et al. 2026) but it is not exported until re-derived"}],
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=1, allow_nan=False, ensure_ascii=False))
-    print(f"wrote {OUT.relative_to(ROOT)}: {out['counts']}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, indent=1, allow_nan=False, ensure_ascii=False))
+    print(f"wrote {path}: {out['counts']}")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

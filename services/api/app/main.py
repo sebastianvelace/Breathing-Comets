@@ -189,22 +189,27 @@ async def forced_spectrum(ra: Ra, dec: Dec, t0: Mjd = None, t1: Mjd = None,
                 yield encode({"error": {"code": "NO_COVERAGE", "source": "spherex_index", "message": "No exposures cover this position", "retry_after_s": 0}})
                 return
             neighbors = []
+            degraded = False
             if not track:
                 try:
                     neighbors = await science.catalog(ra, dec, .012)
                 except httpx.HTTPError:
+                    degraded = True
                     yield encode({"type": "warning", "source": "gaia", "message": "Gaia unavailable; neighboring sources could not be fitted"})
             pm = None if track else await science.point_motion(ra, dec, neighbors)
             yield encode({"type": "status", "stage": "reading_pixels", "exposures": len(selected), "proper_motion_applied": pm is not None})
-            count, rejected = 0, 0
+            count, rejected, transient = 0, 0, 0
             async for point in spectrum.stream_spectrum(selected, ra, dec, pm, neighbors=neighbors):
                 if "error" in point:
                     rejected += 1
+                    transient += bool(point["error"].get("transient"))
                 else:
                     count += 1
                 yield encode(point)
             yield encode({"type": "complete", "points": count, "rejected": rejected})
-            if count and not rejected:
+            # Deterministic rejections (detector edge, too few valid pixels) repeat on every request,
+            # so the result is cached; a transient failure or a missing Gaia catalogue is not.
+            if count and not transient and not degraded:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", mode="w", delete=False) as handle:
                     temporary = Path(handle.name)

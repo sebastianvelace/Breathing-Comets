@@ -71,6 +71,7 @@
     selected = $state<[number, number]>(),
     livePoints = $state.raw<SpectrumPoint[]>([]),
     spectrumStatus = $state(""),
+    spectrumDetail = $state(""),
     spectrumSection = $state<HTMLElement | undefined>(),
     movingLink = $state<{ href: string; label: string } | null>(null);
   let remoteName = $state(""),
@@ -233,6 +234,7 @@
     selected = undefined;
     livePoints = [];
     spectrumStatus = "";
+    spectrumDetail = "";
     jplObjects = {};
     const root = `/data/targets/${encodeURIComponent(slug)}/`;
     (async () => {
@@ -621,10 +623,23 @@
     const note = position.source ? m.spectrum_tracks({source: position.source}) : '';
     const status = (text: string) => { spectrumStatus = note ? text + ' · ' + note : text; };
     livePoints = [];
+    spectrumDetail = "";
     status(m.getting_spectrum());
     const points: SpectrumPoint[] = [];
     let rejected = 0,
       lastUpdate = 0;
+    // Rejected exposures grouped by the reason the API states, so an empty spectrum explains itself.
+    const reasons = { pixels: 0, edge: 0, other: 0 };
+    const explain = () => {
+      const parts = [];
+      if (reasons.pixels) parts.push(m.spectrum_reason_pixels({ n: String(reasons.pixels) }));
+      if (reasons.edge) parts.push(m.spectrum_reason_edge({ n: String(reasons.edge) }));
+      if (reasons.other) parts.push(m.spectrum_reason_other({ n: String(reasons.other) }));
+      const saturated = points.filter((p) => p.sat).length;
+      if (saturated && saturated >= points.length / 2)
+        parts.unshift(m.spectrum_mostly_saturated({ n: String(saturated), count: String(points.length) }));
+      spectrumDetail = parts.join(" · ");
+    };
     try {
       const response = await fetch(
         `${apiBase}/v1/spectrum?${new URLSearchParams({ ra: position.ra.toFixed(6), dec: position.dec.toFixed(6) })}`,
@@ -652,6 +667,10 @@
           });
         } else if (item.error) {
           rejected++;
+          const message = String(item.error.message ?? "");
+          if (/valid pixels/i.test(message)) reasons.pixels++;
+          else if (/edge|interior/i.test(message)) reasons.edge++;
+          else reasons.other++;
         }
         if (performance.now() - lastUpdate > 100 || item.type === "complete") {
           livePoints = [...points];
@@ -672,6 +691,7 @@
       }
       if (pending.trim()) accept(pending);
       livePoints = [...points];
+      explain();
       status(points.length
         ? m.spectrum_count({
             count: String(points.length),
@@ -900,6 +920,7 @@
               )}
             </p>
             <p role="status">{spectrumStatus}</p>
+            {#if spectrumDetail}<p class="spectrum-detail" data-testid="spectrum-detail">{spectrumDetail}</p>{/if}
             {#if livePoints.length}<SpectrumPlot
                 points={livePoints}
                 label={m.live_spectrum()}
@@ -934,7 +955,7 @@
         index={shownIndex}
         {selected}
         points={livePoints}
-        status={spectrumStatus}
+        status={spectrumDetail ? `${spectrumStatus} · ${spectrumDetail}` : spectrumStatus}
         {apiBase}
       />
     {:else if !embed && manifest}<!-- On phones the notes sit under the plate: show them only once the plate has its final height, or they jump down when the timeline mounts. -->
@@ -1290,6 +1311,11 @@
     padding: 20px;
     border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--ink) 5%, transparent);
+  }
+  .spectrum-detail {
+    margin: 4px 0 12px;
+    font-size: 14px;
+    color: var(--graphite);
   }
   .embedded {
     padding: 0;
