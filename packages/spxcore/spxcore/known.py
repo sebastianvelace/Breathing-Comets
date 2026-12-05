@@ -87,7 +87,7 @@ async def resolve(query):
             return _resolved_target(target, warning=target["slug"] == "wise-0855")
     if coordinates is not None:
         return {"ra": coordinates[0], "dec": coordinates[1], "name": query, "kind": "fixed", "source": "coordinates"}
-    if re.match(r"^\d+[PI]\b|^[CPDAXI]/\d{4}\s?[A-Z]", query, re.IGNORECASE):
+    if re.match(r"^\s*(?:\d+[PI]\b|[CPDAXI]/\d{4}\s?[A-Z])", query, re.IGNORECASE):
         return await resolve_moving(query)
     escaped = query.replace("'", "''")
     adql = ("SELECT b.main_id,b.ra,b.dec,b.pmra,b.pmdec,b.plx_value FROM basic b "
@@ -140,10 +140,22 @@ async def resolve_sesame(query):
             "epoch_warning": "Proper motion unavailable; Sesame ICRS catalog position at epoch J2000"}
 
 
-async def resolve_moving(query):
+def normalize_moving_query(query):
+    """Split '1P/Halley' or 'C/2025 N1 (ATLAS)' into SBDB query string and expected name."""
+    text = " ".join(query.split())
+    numbered = re.match(r"^(\d+[PI](?:-[A-Z0-9]+)?)\s*/\s*(.+)$", text, re.IGNORECASE)
+    if numbered:
+        return numbered.group(1), numbered.group(2).strip()
+    provisional = re.match(r"^([CPDAXI]/\d{4}\s?[A-Z0-9-]+)\s*\(([^)]+)\)$", text, re.IGNORECASE)
+    if provisional:
+        return provisional.group(1), provisional.group(2).strip()
+    return text, None
 
+
+async def resolve_moving(query):
+    lookup_query, expected_name = normalize_moving_query(query)
     async with httpx.AsyncClient(timeout=8) as client:
-        response = await client.get("https://ssd-api.jpl.nasa.gov/sbdb.api", params={"sstr": query})
+        response = await client.get("https://ssd-api.jpl.nasa.gov/sbdb.api", params={"sstr": lookup_query})
         if response.status_code == 300:
             # SBDB answers 300 when several records match (e.g. fragments 240P and 240P-B).
             response = await client.get("https://ssd-api.jpl.nasa.gov/sbdb.api",
@@ -153,6 +165,10 @@ async def resolve_moving(query):
     obj = data.get("object")
     if not obj or "des" not in obj:
         raise ValueError("Moving object is unresolved or ambiguous")
+    if expected_name:
+        fullname = (obj.get("fullname") or obj.get("shortname") or "").lower()
+        if expected_name.lower() not in fullname:
+            raise ValueError("Moving object is unresolved or ambiguous")
     track, position = await first_working_track(track_candidates(obj), Time.now().mjd)
     return {"ra": float(position[0, 0]), "dec": float(position[0, 1]), "name": obj.get("fullname", obj["des"]),
             "kind": "moving", "source": "JPL SBDB / Horizons", "track": track, "observer": "SPHEREx"}
@@ -160,11 +176,14 @@ async def resolve_moving(query):
 
 def pick_sbdb_match(matches, query):
     """Choose the single SBDB record whose primary designation equals the query; never guess."""
-    exact = [m["pdes"] for m in matches if m.get("pdes", "").lower() == query.strip().lower()]
+    lookup_query, expected_name = normalize_moving_query(query)
+    exact = [m for m in matches if m.get("pdes", "").lower() == lookup_query.strip().lower()]
+    if expected_name:
+        exact = [m for m in exact if expected_name.lower() in (m.get("name") or "").lower()]
     if len(exact) != 1:
         names = ", ".join(m.get("name") or m.get("pdes", "?") for m in matches)
         raise ValueError(f"Moving object is ambiguous: {names}")
-    return exact[0]
+    return exact[0]["pdes"]
 
 
 def track_candidates(obj):
