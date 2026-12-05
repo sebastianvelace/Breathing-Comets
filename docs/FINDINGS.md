@@ -270,3 +270,9 @@ updated 1.6×10²⁷ s⁻¹ ± 10%; per-field photometric medians (0.943–1.023
 Gaia marker now applies observer parallax (low-precision Earth ephemeris), within
 4.67 mas of an Astropy/DE440 geocentric reference, closing the display part of audit
 finding F9. Forced photometry in the API still uses barycentric space motion.
+
+## Phase 0.5 comet census criteria and dof alignment (2026-12-05)
+
+- **Post-hoc CO₂ status rule (not pre-registered).** After inspecting the 20-comet census (`co2_census_physical.csv`), detection statuses were tightened from `snr_detect` to `snr_phys` and evaluated sequentially in strict priority order: (a) `S/N_phys < 3` → `not_detected` (`235P/LINEAR`, `S/N_phys = 1.69`, `3σ` upper limit `< 1.78 × 10²⁶ s⁻¹`, shown only for `not_detected`); (b) `n_core = 0` → `marginal` (`C/2025 Q3`, wings only); (c) `χ²ᵣ ≥ 50` or `r_au > 10` → `with_systematics` (`C/2025 A6`, `3I/ATLAS` Dec, `C/2014 UN271`); (d) `3 ≤ S/N_phys < 5` → `marginal` (`P/2021 N1`, `S/N_phys = 4.11`); (e) otherwise → `detected`. Resulting census counts: **14 detected, 3 with_systematics, 2 marginal, 1 not_detected**. Because this rule was defined after examining the data, future re-derivations (`E5`) should evaluate it on independent/injected spectra rather than treating the 14/3/2/1 separation as an out-of-sample false-alarm benchmark.
+- **Justification of the 10 au cutoff (`C/2014 UN271` at `r_au = 14.97`).** The baseline outflow speed `v = 0.85 r_h^-0.5 km/s` is anchored in inner-coma water-sublimation physics; extrapolating it beyond `10 au` yields `0.22 km/s` at `15.0 au`, where activity is driven by CO/CO₂ rather than H₂O and `v(r_h)` is uncalibrated alongside the `r_h^-2 Δ^-2` flux drop.
+- **Degrees of freedom (`N − 5`).** Both `spxcore/comets.py` (`fit_co2_rate`) and `data/derived/comets/co2_census_physical.csv` (`chi2_phys`) now use `N − 5` degrees of freedom (3 linear continuum/amplitude terms plus grid-selected `T_rot` and `σ_x`).

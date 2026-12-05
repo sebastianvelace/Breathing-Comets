@@ -16,7 +16,9 @@
   const yTicks = [23, 24, 25, 26, 27, 28];
   const sup = (n: number) => String(n).split("").map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(c)]).join("");
   const label = (c: CometEntry) =>
-    `${c.name}: Q ${c.co2.q50.toExponential(2)} s⁻¹, r_h ${c.r_au!.toFixed(2)} au, ${statusLabel(c.co2.status as CometStatus)}`;
+    c.co2.status === "not_detected" && c.co2.q_upper_3sigma !== null
+      ? `${c.name}: 3σ < ${c.co2.q_upper_3sigma.toExponential(2)} s⁻¹, r_h ${c.r_au!.toFixed(2)} au, ${statusLabel(c.co2.status as CometStatus)}`
+      : `${c.name}: Q ${c.co2.q50.toExponential(2)} s⁻¹, r_h ${c.r_au!.toFixed(2)} au, ${statusLabel(c.co2.status as CometStatus)}`;
   const KEYS: Record<CometStatus, () => string> = {
     detected: m.comets_legend_detected,
     with_systematics: m.comets_legend_systematics,
@@ -39,7 +41,8 @@
     <text x={14} y={(T + H - B) / 2} text-anchor="middle" class="axis-label" transform="rotate(-90 14 {(T + H - B) / 2})">{m.comets_y()}</text>
     {#each comets as c (c.slug)}
       {@const x = lx(c.r_au!)}
-      {@const y = ly(c.co2.q50)}
+      {@const ul = c.co2.status === "not_detected" && c.co2.q_upper_3sigma !== null ? c.co2.q_upper_3sigma : null}
+      {@const y = ly(ul ?? c.co2.q50)}
       {@const far = c.flags.includes("far_unreliable")}
       <g
         class="pt {c.co2.status}"
@@ -53,13 +56,19 @@
         onclick={() => onselect(c.slug)}
         onkeydown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onselect(c.slug))}
       >
-        <line x1={x} x2={x} y1={ly(c.co2.q16)} y2={ly(c.co2.q84)} class="bar" />
-        <line x1={x - 4} x2={x + 4} y1={ly(c.co2.q16)} y2={ly(c.co2.q16)} class="bar" />
-        <line x1={x - 4} x2={x + 4} y1={ly(c.co2.q84)} y2={ly(c.co2.q84)} class="bar" />
-        {#if c.co2.status === "with_systematics"}
-          <rect x={x - 5} y={y - 5} width="10" height="10" transform="rotate(45 {x} {y})" class="mark" />
+        {#if ul !== null}
+          <line x1={x - 5} x2={x + 5} y1={y} y2={y} class="bar" />
+          <line x1={x} x2={x} y1={y} y2={y + 14} class="bar" />
+          <polygon points={`${x - 4},${y + 9} ${x + 4},${y + 9} ${x},${y + 16}`} class="mark" />
         {:else}
-          <circle cx={x} cy={y} r="5" class="mark" />
+          <line x1={x} x2={x} y1={ly(c.co2.q16)} y2={ly(c.co2.q84)} class="bar" />
+          <line x1={x - 4} x2={x + 4} y1={ly(c.co2.q16)} y2={ly(c.co2.q16)} class="bar" />
+          <line x1={x - 4} x2={x + 4} y1={ly(c.co2.q84)} y2={ly(c.co2.q84)} class="bar" />
+          {#if c.co2.status === "with_systematics"}
+            <rect x={x - 5} y={y - 5} width="10" height="10" transform="rotate(45 {x} {y})" class="mark" />
+          {:else}
+            <circle cx={x} cy={y} r="5" class="mark" />
+          {/if}
         {/if}
         <circle cx={x} cy={y} r="14" class="hit" />
       </g>

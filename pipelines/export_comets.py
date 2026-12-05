@@ -1,12 +1,13 @@
 """Export the comet atlas to ``apps/web/static/data/comets/index.json``.
 
 Every number is copied from the retained research CSVs in ``data/derived/comets/``
-(never typed). Status rules follow BUILD sections 8.9 and 10.6:
+(never typed). Post-hoc status rule evaluated in order:
 
-* ``detected``          S/N_det >= 5 and chi2_red < 50 (0/79 false positives on nulls)
-* ``with_systematics``  S/N_det >= 5 but chi2_red >= 50: a band is present, the model is not trusted
-* ``marginal``          3 <= S/N_det < 5
-* ``not_detected``      S/N_det < 3
+* (a) ``S/N_phys < 3``                               -> ``not_detected`` (3-sigma upper limit only)
+* (b) ``n_core == 0``                                -> ``marginal`` (no band-core channels)
+* (c) ``chi2_red >= 50`` or ``r_au > 10``            -> ``with_systematics`` (poor fit or uncalibrated >10 au velocity law)
+* (d) ``3 <= S/N_phys < 5``                          -> ``marginal``
+* (e) otherwise                                      -> ``detected``
 
 Usage: ``python pipelines/export_comets.py [output path]`` (tests write to a temporary path)
 """
@@ -52,12 +53,16 @@ def designation_type(name):
     return "non_periodic"
 
 
-def status(snr, chi2):
-    if snr is None:
+def status(snr_phys, n_core, chi2, r_au):
+    if snr_phys is None or snr_phys < 3:
         return "not_detected"
-    if snr >= 5:
-        return "detected" if chi2 is not None and chi2 < 50 else "with_systematics"
-    return "marginal" if snr >= 3 else "not_detected"
+    if n_core == 0:
+        return "marginal"
+    if chi2 is None or chi2 >= 50 or (r_au is not None and r_au > FAR_AU):
+        return "with_systematics"
+    if snr_phys < 5:
+        return "marginal"
+    return "detected"
 
 
 def main(path=None):
@@ -68,21 +73,25 @@ def main(path=None):
     comets = []
     for r in rows("co2_census_physical.csv"):
         name = r["name"]
-        snr, chi2, r_au = num(r["snr_detect"]), num(r["chi2_phys"]), num(r["r_au"])
+        snr_det, snr_phys, chi2, r_au = num(r["snr_detect"]), num(r["snr_phys"]), num(r["chi2_phys"]), num(r["r_au"])
+        n_core = int(float(r["n_core"]))
+        st = status(snr_phys, n_core, chi2, r_au)
         q = {k: num(r[c]) for k, c in (("q16", "QA_16"), ("q50", "QA_50"), ("q84", "QA_84"))}
+        q_upper_3sigma = (3.0 * q["q50"] / snr_phys) if (st == "not_detected" and q["q50"] is not None and snr_phys and snr_phys > 0) else None
         entry = {
             "slug": slug(name), "name": name, "designation_type": designation_type(name),
             "r_au": r_au, "delta_au": num(r["delta_au"]),
-            "co2": {**q, "q50_alt_tau_g": num(r["QB_50"]), "q50_alt_velocity": num(r["QC_50"]),
+            "co2": {**q, "q_upper_3sigma": q_upper_3sigma,
+                    "q50_alt_tau_g": num(r["QB_50"]), "q50_alt_velocity": num(r["QC_50"]),
                     "sys_tau_g": num(r["sys_tau_g"]), "sys_v": num(r["sys_v"]),
-                    "snr_det": snr, "flux_rel_err": num(r["flux_rel_err"]), "n_core": int(float(r["n_core"])),
+                    "snr_det": snr_det, "snr_phys": snr_phys, "flux_rel_err": num(r["flux_rel_err"]), "n_core": n_core,
                     "chi2_red": chi2, "t_rot_k": num(r["T_rot"]), "n_exposures": int(float(r["n"])),
-                    "status": status(snr, chi2)},
+                    "status": st},
             "flags": [],
         }
         if r_au is not None and r_au > FAR_AU:
             entry["flags"].append("far_unreliable")
-        if entry["co2"]["n_core"] == 0 and entry["co2"]["status"] in ("detected", "with_systematics"):
+        if n_core == 0:
             # Band excess without any channel in the band core: Q rests on the wings
             # and is weakly constrained (scientific audit 2026-11-15, F4).
             entry["flags"].append("zero_core")
@@ -181,8 +190,8 @@ def main(path=None):
         ),
         p29_co_row(
             "29p_co_2025-12_faggi2024", "29p_co_2025-12_faggi2024", "JWST Feb 2023", "JWST feb 2023",
-            f"χ²ᵣ {p29['chi2_red']:.1f} exceeds the 50 threshold, and JWST/NIRSpec IFU (2023-02-20, sum of frontal 2.6 × 10²⁸ + north 1.8 × 10²⁸ s⁻¹ jets, ±10%) is not simultaneous with Dec 2025.",
-            f"χ²ᵣ {p29['chi2_red']:.1f} supera el umbral de 50, y JWST/NIRSpec IFU (2023-02-20, suma de chorros frontal 2.6 × 10²⁸ + norte 1.8 × 10²⁸ s⁻¹, ±10%) no es simultáneo con diciembre de 2025.",
+            f"χ²ᵣ {p29['chi2_red']:.1f} exceeds the 50 threshold; JWST/NIRSpec IFU (2023-02-20, sum of Table 1 CO jets 2.6 + 1.8 × 10²⁸ = 4.4 × 10²⁸ s⁻¹; paper gives ~10% ±1σ per jet, combined uncertainty not reported) is not simultaneous with Dec 2025.",
+            f"χ²ᵣ {p29['chi2_red']:.1f} supera el umbral de 50; JWST/NIRSpec IFU (2023-02-20, suma de chorros CO en Tabla 1: 2.6 + 1.8 × 10²⁸ = 4.4 × 10²⁸ s⁻¹; el artículo da ~10% ±1σ por chorro, sin incertidumbre combinada del total) no es simultáneo con diciembre de 2025.",
         ),
         {"id": "29p_co2_2025-12_faggi2024", "comet": "29P/Schwassmann-Wachmann", "species": "CO2", "epoch": "2025-12",
          "reference_label": "JWST Feb 2023", "reference_label_es": "JWST feb 2023",
@@ -193,11 +202,11 @@ def main(path=None):
          "status": "caveated", "simultaneous": False, "over_chi2_threshold": p29_co2["chi2_red"] >= 50,
          "caveat": (
              f"χ²ᵣ {p29_co2['chi2_red']:.1f}. Non-simultaneous (~2.8 yr gap on outburst-prone 29P): JWST/NIRSpec IFU (2023-02-20, 3″×3″ FoV) "
-             "measures 6.4 × 10²⁶ ± 10% s⁻¹ summed across three CO₂ jets (4.7 + 0.7 + 1.0 × 10²⁶ s⁻¹, v_exp 0.4–0.5 km/s vs 0.34 km/s Haser law)."
+             "sum of Table 1 CO₂ jets is 4.7 + 0.7 + 1.0 × 10²⁶ = 6.4 × 10²⁶ s⁻¹ (paper reports ~10% ±1σ per component; combined uncertainty not reported; v_exp 0.4–0.5 km/s vs 0.34 km/s Haser law)."
          ),
          "caveat_es": (
              f"χ²ᵣ {p29_co2['chi2_red']:.1f}. No simultáneo (~2.8 años de diferencia en 29P): JWST/NIRSpec IFU (2023-02-20, campo 3″×3″) "
-             "mide 6.4 × 10²⁶ ± 10% s⁻¹ sumando tres chorros de CO₂ (4.7 + 0.7 + 1.0 × 10²⁶ s⁻¹, v_exp 0.4–0.5 km/s frente a 0.34 km/s en Haser)."
+             "suma 4.7 + 0.7 + 1.0 × 10²⁶ = 6.4 × 10²⁶ s⁻¹ en los chorros de CO₂ de Tabla 1 (el artículo reporta ~10% ±1σ por componente, sin incertidumbre combinada del total; v_exp 0.4–0.5 km/s frente a 0.34 km/s en Haser)."
          ),
          "source": reference["29p_co2_2025-12_faggi2024"]["source"], "provenance": "co2_census_physical.csv"},
     ]
@@ -205,8 +214,9 @@ def main(path=None):
         "generated": datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"),
         "generator": "pipelines/export_comets.py",
         "method": {
-            "status_rule": "detected: S/N_det >= 5 and chi2_red < 50; with_systematics: S/N_det >= 5 and chi2_red >= 50; "
-                           "marginal: 3 <= S/N_det < 5; not_detected: S/N_det < 3",
+            "status_rule": "post-hoc, evaluated in order: (a) S/N_phys < 3 -> not_detected (3-sigma upper limit); "
+                           "(b) n_core = 0 -> marginal; (c) chi2_red >= 50 or r_au > 10 -> with_systematics; "
+                           "(d) 3 <= S/N_phys < 5 -> marginal; (e) else -> detected",
             "q_percentiles": "16/50/84 of a 4,000-draw Monte Carlo (flux, +/-5% calibration, +/-5% g, lognormal tau 0.3, lognormal v 0.2)",
             "baseline": "recipe A: g=2.86e-3 s-1 at 1 au, tau=5e5 s, v=0.85 r^-0.5 km/s",
             "far_au": FAR_AU,

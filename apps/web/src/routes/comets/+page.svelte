@@ -73,8 +73,12 @@
         {#if chosen.co2.status === "with_systematics"}<p class="caveat">{m.comets_honesty_systematics()}</p>{/if}
         {#if chosen.flags.includes("far_unreliable")}<p class="caveat">{m.comets_honesty_far({au:cometAtlas.method.far_au})}</p>{/if}
         <h3>{m.comets_detail({ name: chosen.name, r: sig(chosen.r_au), delta: sig(chosen.delta_au) })}</h3>
-        <p class="mono">{m.comets_detail_q({ q50: fmtSciUnicode(chosen.co2.q50), q16: fmtSciUnicode(chosen.co2.q16), q84: fmtSciUnicode(chosen.co2.q84), alt_tau: fmtSciUnicode(chosen.co2.q50_alt_tau_g), alt_v: fmtSciUnicode(chosen.co2.q50_alt_velocity) })}</p>
-        <p class="mono">{m.comets_detail_diag({ snr: sig(chosen.co2.snr_det, 1), err: sig(chosen.co2.flux_rel_err, 3), core: chosen.co2.n_core, chi2: sig(chosen.co2.chi2_red, 1), t: chosen.co2.t_rot_k ?? "—" })}</p>
+        {#if chosen.co2.status === "not_detected" && chosen.co2.q_upper_3sigma !== null}
+          <p class="mono">{m.comets_detail_q_ul({ ul: fmtSciUnicode(chosen.co2.q_upper_3sigma) })}</p>
+        {:else}
+          <p class="mono">{m.comets_detail_q({ q50: fmtSciUnicode(chosen.co2.q50), q16: fmtSciUnicode(chosen.co2.q16), q84: fmtSciUnicode(chosen.co2.q84), alt_tau: fmtSciUnicode(chosen.co2.q50_alt_tau_g), alt_v: fmtSciUnicode(chosen.co2.q50_alt_velocity) })}</p>
+        {/if}
+        <p class="mono">{m.comets_detail_diag({ snr: sig(chosen.co2.snr_phys, 1), err: sig(chosen.co2.flux_rel_err, 3), core: chosen.co2.n_core, chi2: sig(chosen.co2.chi2_red, 1), t: chosen.co2.t_rot_k ?? "—" })}</p>
         {#if chosen.flags.includes("far_unreliable")}<p class="caveat">{m.comets_honesty_far({ au: cometAtlas.method.far_au })}</p>{/if}
         {#if chosen.co2.status === "with_systematics"}<p class="caveat">{m.comets_honesty_systematics()}</p>{/if}
         {#if chosen.flags.includes("zero_core")}<p class="caveat">{m.comets_honesty_zero_core()}</p>{/if}
@@ -106,8 +110,14 @@
                 {#if c.flags.includes("far_unreliable")}<span class="badge">{m.comets_flag_far()}</span>{/if}
                 {#if c.flags.includes("zero_core")}<span class="badge" data-testid="zero-core">{m.comets_flag_zero_core()}</span>{/if}</td>
               <td class="r">{sig(c.r_au)}</td><td class="r">{sig(c.delta_au)}</td>
-              <td class="r" data-testid="q">{fmtSciUnicode(c.co2.q16)} · <b>{fmtSciUnicode(c.co2.q50)}</b> · {fmtSciUnicode(c.co2.q84)}</td>
-              <td class="r">{sig(c.co2.snr_det, 1)}</td><td class="r">{sig(c.co2.flux_rel_err, 3)}</td>
+              <td class="r" data-testid="q">
+                {#if c.co2.status === "not_detected" && c.co2.q_upper_3sigma !== null}
+                  &lt; <b>{fmtSciUnicode(c.co2.q_upper_3sigma)}</b> (3σ)
+                {:else}
+                  {fmtSciUnicode(c.co2.q16)} · <b>{fmtSciUnicode(c.co2.q50)}</b> · {fmtSciUnicode(c.co2.q84)}
+                {/if}
+              </td>
+              <td class="r">{sig(c.co2.snr_phys, 1)}</td><td class="r">{sig(c.co2.flux_rel_err, 3)}</td>
               <td class="r">{c.co2.n_core}</td><td class="r">{sig(c.co2.chi2_red, 1)}</td>
               <td data-testid="status">{label(c.co2.status)}</td>
               <td>{#if c.co}{klass(c.co.class)}{#if c.co.class === "candidate" || c.co.class === "robust_detection"}<span class="badge">{m.comets_co_ratio({ ratio: sig(c.co.ratio_co_co2, 1) })}</span>{/if}{:else}—{/if}</td>

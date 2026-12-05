@@ -44,15 +44,40 @@ def test_numbers_are_copied_from_the_csv(atlas):
 
 def test_status_rule_and_honesty_flags(atlas):
     by = {c["name"]: c for c in atlas["comets"]}
+    expected_counts = {"detected": 0, "with_systematics": 0, "marginal": 0, "not_detected": 0}
     for comet in atlas["comets"]:
-        snr, chi2 = comet["co2"]["snr_det"], comet["co2"]["chi2_red"]
-        expected = ("detected" if chi2 < 50 else "with_systematics") if snr >= 5 else ("marginal" if snr >= 3 else "not_detected")
+        snr_phys = comet["co2"]["snr_phys"]
+        core = comet["co2"]["n_core"]
+        chi2 = comet["co2"]["chi2_red"]
+        r_au = comet["r_au"]
+        if snr_phys < 3:
+            expected = "not_detected"
+        elif core == 0:
+            expected = "marginal"
+        elif chi2 >= 50 or r_au > 10:
+            expected = "with_systematics"
+        elif snr_phys < 5:
+            expected = "marginal"
+        else:
+            expected = "detected"
         assert comet["co2"]["status"] == expected
-    assert by["3I/ATLAS"]["co2"]["status"] == "with_systematics"  # chi2 185
-    assert by["C/2025 A6 (Lemmon)"]["co2"]["status"] == "with_systematics"  # chi2 72
+        expected_counts[expected] += 1
+        if expected == "not_detected":
+            assert comet["co2"]["q_upper_3sigma"] == pytest.approx(3.0 * comet["co2"]["q50"] / snr_phys)
+        else:
+            assert comet["co2"]["q_upper_3sigma"] is None
+    assert expected_counts == {"detected": 14, "with_systematics": 3, "marginal": 2, "not_detected": 1}
+    assert atlas["counts"] == {"comets": 20, **expected_counts}
+    assert by["235P/LINEAR"]["co2"]["status"] == "not_detected"
+    assert by["235P/LINEAR"]["co2"]["q_upper_3sigma"] == pytest.approx(1.78e26, rel=1e-2)
+    assert by["C/2025 Q3 (ATLAS)"]["co2"]["status"] == "marginal"
+    assert by["C/2014 UN271 (Bernardinelli-Bernstein)"]["co2"]["status"] == "with_systematics"
+    assert by["P/2021 N1 (ZTF)"]["co2"]["status"] == "marginal"
+    assert by["3I/ATLAS"]["co2"]["status"] == "with_systematics"  # chi2 ~ 202
+    assert by["C/2025 A6 (Lemmon)"]["co2"]["status"] == "with_systematics"  # chi2 ~ 80
     assert by["C/2022 N2 (PANSTARRS)"]["co2"]["snr_det"] > 60
     assert "far_unreliable" in by["C/2014 UN271 (Bernardinelli-Bernstein)"]["flags"]
-    assert sum(atlas["counts"][s] for s in ("detected", "with_systematics", "marginal", "not_detected")) == len(by)
+    assert "zero_core" in by["235P/LINEAR"]["flags"] and "zero_core" in by["C/2025 Q3 (ATLAS)"]["flags"]
 
 
 def test_velocity_systematic_is_about_forty_percent(atlas):
@@ -78,7 +103,8 @@ def test_validation_rows_carry_sources_and_measured_values(atlas):
     assert p29["simultaneous"] is False
     p29_jwst_co2 = rows["29p_co2_2025-12_faggi2024"]
     assert "10.1038/s41550-024-02319-3" in p29_jwst_co2["source"]
-    assert p29_jwst_co2["published_lo"] < 6.4e26 < p29_jwst_co2["published_hi"]
+    assert p29_jwst_co2["published_lo"] == p29_jwst_co2["published_hi"] == pytest.approx(6.4e26)
+    assert "combined uncertainty not reported" in p29_jwst_co2["source"]
     assert p29_jwst_co2["simultaneous"] is False
     assert {p["id"] for p in atlas["pending"]} == {"3i-atlas_h2o_2025-08"}
 

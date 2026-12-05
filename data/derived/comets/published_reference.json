@@ -18,12 +18,12 @@
       "source": "Festou et al. 2001, Icarus 150, 140-150, doi:10.1016/S0019-1035(00)65659-1 (SEST quiescent 1.8e28; not simultaneous)"
     },
     "29p_co_2025-12_faggi2024": {
-      "value": 4.4e28, "lo": 3.96e28, "hi": 4.84e28, "unit": "s-1",
-      "source": "Faggi et al. 2024, Nature Astronomy 8, 1237-1245, doi:10.1038/s41550-024-02319-3 (JWST/NIRSpec IFU, 2023-02-20, sum of CO jets 4.4e28 +/- 10%; not simultaneous)"
+      "value": 4.4e28, "lo": 4.4e28, "hi": 4.4e28, "unit": "s-1",
+      "source": "Faggi et al. 2024, Nature Astronomy 8, 1237-1245, doi:10.1038/s41550-024-02319-3 (JWST/NIRSpec IFU, 2023-02-20, sum of Table 1 CO jets 2.6 + 1.8e28 = 4.4e28; combined uncertainty not reported; not simultaneous)"
     },
     "29p_co2_2025-12_faggi2024": {
-      "value": 6.4e26, "lo": 5.76e26, "hi": 7.04e26, "unit": "s-1",
-      "source": "Faggi et al. 2024, Nature Astronomy 8, 1237-1245, doi:10.1038/s41550-024-02319-3 (JWST/NIRSpec IFU, 2023-02-20, sum of CO2 jets 6.4e26 +/- 10%; not simultaneous)"
+      "value": 6.4e26, "lo": 6.4e26, "hi": 6.4e26, "unit": "s-1",
+      "source": "Faggi et al. 2024, Nature Astronomy 8, 1237-1245, doi:10.1038/s41550-024-02319-3 (JWST/NIRSpec IFU, 2023-02-20, sum of Table 1 CO2 jets 4.7 + 0.7 + 1.0e26 = 6.4e26; combined uncertainty not reported; not simultaneous)"
     }
   }
 }

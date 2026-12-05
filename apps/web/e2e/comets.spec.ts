@@ -7,9 +7,13 @@ test("every census comet is plotted and tabulated with its status", async ({ pag
   await page.goto("/comets");
   await expect(page.getByTestId("comet-plot")).toHaveAttribute("data-points", String(atlas.comets.length));
   await expect(page.getByTestId("comet-row")).toHaveCount(atlas.comets.length);
-  for (const slug of ["3i-atlas", "c-2025-a6-lemmon"]) {
+  for (const slug of ["3i-atlas", "c-2025-a6-lemmon", "c-2014-un271-bernardinelli-bernstein"]) {
     await expect(page.locator(`[data-testid=comet-row][data-slug="${slug}"]`)).toHaveAttribute("data-status", "with_systematics");
   }
+  await expect(page.locator('[data-testid=comet-row][data-slug="235p-linear"]')).toHaveAttribute("data-status", "not_detected");
+  await expect(page.locator('[data-testid=comet-row][data-slug="235p-linear"] [data-testid=q]')).toContainText("< 1.78 × 10²⁶ (3σ)");
+  await expect(page.locator('[data-testid=comet-row][data-slug="c-2025-q3-atlas"]')).toHaveAttribute("data-status", "marginal");
+  await expect(page.locator('[data-testid=comet-row]:not([data-status="not_detected"]) [data-testid=q]:has-text("3σ")')).toHaveCount(0);
   await expect(page.getByTestId("comet-counts")).toContainText(
     `${atlas.counts.comets} comets · ${atlas.counts.detected} detected · ${atlas.counts.with_systematics} with systematics`,
   );
@@ -31,7 +35,7 @@ test("selecting a point from the keyboard shows the numbers and diagnostics", as
   await page.keyboard.press("Enter");
   const row = atlas.comets.find((c: { slug: string }) => c.slug === "c-2022-n2-panstarrs");
   await expect(page.getByText("C/2022 N2 (PANSTARRS) · r_h 3.83 au")).toBeVisible();
-  await expect(page.getByText(`S/N ${row.co2.snr_det.toFixed(1)}`, { exact: false })).toBeVisible();
+  await expect(page.getByText(`S/N_phys ${row.co2.snr_phys.toFixed(1)}`, { exact: false })).toBeVisible();
   await expect(page.locator('[data-testid=comet-row][data-slug="c-2022-n2-panstarrs"]')).toHaveClass(/chosen/);
 });
 
