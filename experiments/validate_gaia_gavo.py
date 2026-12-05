@@ -66,7 +66,7 @@ def query_provider(client, endpoint, table, ra, dec, radius, gmax):
                 "g": float(row["phot_g_mean_mag"]),
             }
         return rows, {"status": 200, "s": elapsed, "count": len(rows)}
-    except Exception as exc:
+    except (httpx.HTTPError, ValueError, TypeError, csv.Error) as exc:
         return None, {"status": 0, "s": round(time.perf_counter() - t0, 3), "error": f"{type(exc).__name__}: {exc}"}
 
 
