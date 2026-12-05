@@ -50,26 +50,22 @@ El plan está completo cuando:
 
 ---
 
-## 2. Fase 0: base de ingeniería (hecha el 5 dic 2026, falta desplegar la API)
+## 2. Fase 0: base de ingeniería (cerrada el 5 dic 2026)
 
 | Tarea | Resultado | Archivos | Estado |
 |---|---|---|---|
-| 0.1 Caché de espectros | Antes, un espectro solo se guardaba si no tenía **ninguna** exposición rechazada, así que casi nunca se guardaba. Ahora se guarda si los rechazos son deterministas (borde, pocos píxeles válidos). No se guarda si hubo un error de red o si faltó Gaia. GJ 436 (8 rechazos de borde): 25,3 s la primera vez y **0,007 s** las siguientes, en la API local. | `packages/spxcore/spxcore/spectrum.py`, `services/api/app/main.py`, prueba en `tests/test_api.py` | Hecho, falta desplegar |
-| 0.2 Gaia robusto | **ARI Heidelberg dejó de servir DR3** (ahora solo tiene DR4), así que el respaldo de producción estaba roto. Además, ESA devolvía 503 el 5 dic. Se reemplazó ARI por GAVO `gaia.dr3lite`: en un cono de prueba devolvió las mismas 222 fuentes que ESA, con posiciones idénticas y movimientos propios iguales dentro de 0,001 mas/año. Presupuesto del respaldo: 15 s. | `packages/spxcore/spxcore/known.py`, `tests/test_gaia_recovery.py` | Hecho, falta desplegar |
-| 0.3 Resolvedor | Un nombre inexistente decía "Moving object is unresolved or ambiguous". Ahora dice "No object with this name in SIMBAD, Sesame or JPL SBDB". | `packages/spxcore/spxcore/known.py` | Hecho, falta desplegar |
-| 0.4 Espectro que se explica | La UI agrupa los rechazos por motivo (pocos píxeles válidos, borde, no se pudo leer). Avisa cuando la mitad o más de los puntos están saturados. El eje queda fijo en 0,7–5,1 µm. | `Explorer.svelte`, `SpectrumPlot.svelte`, `messages/*.json`, prueba en `e2e/polish.spec.ts` | Hecho; se despliega al hacer push |
+| 0.1 Caché de espectros | Antes, un espectro solo se guardaba si no tenía **ninguna** exposición rechazada, así que casi nunca se guardaba. Ahora se guarda si los rechazos son deterministas (borde, pocos píxeles válidos). No se guarda si hubo un error de red o si faltó Gaia. Además, la clave de caché incluye la versión del índice de exposiciones (`num_rows:max_t_min`) y de calibración (`SWCS`). GJ 436 (8 rechazos de borde): 25,3 s la primera vez y **0,007 s** las siguientes, en la API local. En producción tras el despliegue: **p50 0,216 s** en repetición (5/6 desde caché). | `packages/spxcore/spxcore/spectrum.py`, `packages/spxcore/spxcore/index.py`, `services/api/app/main.py`, `services/api/app/science.py`, `tests/test_api.py` | Hecho y desplegado (ajuste de clave de índice pendiente de próximo `make deploy-api`) |
+| 0.2 Gaia robusto | **ARI Heidelberg dejó de servir DR3** (ahora solo tiene DR4), así que el respaldo de producción estaba roto. Además, ESA devolvía 503 el 5 dic. Se reemplazó ARI por GAVO `gaia.dr3lite` y se validó contra ESA en 6 conos adicionales (plano galáctico, Baade's Window denso con 6.239 fuentes, M31, Barnard, COSMOS y ε Indi): **100 % de coincidencia** en conteos e IDs, posiciones idénticas (`0,0 mas`) y movimientos propios dentro de `0,0008 mas/año`. Presupuesto del respaldo: 15 s. | `packages/spxcore/spxcore/known.py`, `tests/test_gaia_recovery.py`, `experiments/validate_gaia_gavo.py`, `docs/verification/gaia-gavo-validation-2026-12-05.json` | Hecho y desplegado |
+| 0.3 Resolvedor | Un nombre inexistente decía "Moving object is unresolved or ambiguous". Ahora dice "No object with this name in SIMBAD, Sesame or JPL SBDB". | `packages/spxcore/spxcore/known.py` | Hecho y desplegado |
+| 0.4 Espectro que se explica | La UI agrupa los rechazos por motivo (pocos píxeles válidos, borde, no se pudo leer). Avisa cuando la mitad o más de los puntos están saturados. El eje queda fijo en 0,7–5,1 µm. | `Explorer.svelte`, `SpectrumPlot.svelte`, `messages/*.json`, prueba en `e2e/polish.spec.ts` | Hecho y publicado |
 | 0.5 Pruebas limpias | `pytest` ya no reescribe `build.json` ni `comets/index.json`: los pipelines aceptan una ruta de salida y las pruebas usan `tmp_path`. | `pipelines/build_info.py`, `pipelines/export_comets.py`, `tests/test_build_info.py`, `tests/test_comets_export.py` | Hecho |
-| 0.6 Índice actualizado | El índice de la competencia (809.593 filas, hasta el 5 oct 2026) queda congelado porque lo fijan las pruebas de referencia. Las exposiciones nuevas van en archivos de actualización que la API carga encima: **+32.190 filas y +64.639 llaves S3**, semanas 2026W41–W43, hasta MJD 61339 (26 oct 2026). Al repetir el script no se agrega nada. | `pipelines/refresh_index.py`, `data/spherex_exposures_update.parquet`, `data/spherex_s3_keys_update.npz`, `spxcore/index.py`, `spxcore/s3.py`, `services/api/Dockerfile` | Hecho, falta desplegar |
-| 0.7 Benchmark de latencia | Script con semilla fija: N campos al azar en la esfera, cada uno pedido en frío y repetido, más espectros. Respeta el límite de 30 peticiones por minuto. Producción antes de la Fase 0 (30 campos, D4): imagen nueva p50 2,6 s, p95 5,1 s, máx. 11,0 s; imagen repetida p50 0,08 s; espectro p50 17,6 s y **espectro repetido p50 15,9 s** (sin caché, confirma 0.1). | `experiments/bench_latency.py`, `docs/verification/latency-*.json` | Hecho |
+| 0.6 Índice actualizado | El índice de la competencia (809.593 filas, hasta el 5 oct 2026) queda congelado porque lo fijan las pruebas de referencia. Las exposiciones nuevas van en archivos de actualización que la API carga encima: **+32.190 filas y +64.639 llaves S3**, semanas 2026W41–W43, hasta MJD 61339 (26 oct 2026). Al repetir el script no se agrega nada. | `pipelines/refresh_index.py`, `data/spherex_exposures_update.parquet`, `data/spherex_s3_keys_update.npz`, `spxcore/index.py`, `spxcore/s3.py`, `services/api/Dockerfile` | Hecho y desplegado |
+| 0.7 Benchmark de latencia | Script con semilla fija: N campos al azar en la esfera, cada uno pedido en frío y repetido, más espectros. Respeta el límite de 30 peticiones por minuto. Producción antes (semilla 20261206, 30 campos, D4): imagen nueva p50 2,60 s, p95 5,14 s, máx. 11,04 s; imagen repetida p50 0,08 s; espectro p50 17,55 s y espectro repetido **p50 15,88 s** (sin caché). Después del despliegue (semilla 20261207): imagen nueva p50 2,54 s, p95 3,60 s, máx. 4,04 s; imagen repetida p50 0,19 s; espectro primero p50 35,52 s y **espectro repetido p50 0,22 s** (5/6 desde caché; 1 campo en el plano galáctico no se cacheó en la primera corrida). | `experiments/bench_latency.py`, `docs/verification/latency-2026-12-05-before.json`, `docs/verification/latency-2026-12-05-after.json` | Hecho |
+| 0.8 Contexto Docker de la API | `.dockerignore` excluye `video/`, `apps/` salvo `apps/web/static/data`, `docs/`, `data/cache/` y demás archivos sin uso en la imagen (baja de ~411 MB a ~90 MB). | `.dockerignore`, `tests/test_api.py` | Hecho |
 
-**Hallazgo de la Fase 0 sobre R Dra:** con el índice actualizado, los detectores D1 y D4 en
-R Dra llegan hasta el 24 oct 2026, pero **D6 sigue terminando el 12 jun 2026**. La prueba
-`test_r_dra_samples_full_baseline` pide D6 en septiembre, y la misión no observó ese campo con
-ese detector después de junio. No es un error de la app: es la cobertura real. La decisión está
-en §7.
+**Hallazgo de la Fase 0 sobre R Dra (cerrado con opción b):** con el índice actualizado, los detectores D1 y D4 en R Dra llegan hasta el 24 oct 2026, pero **D6 sigue terminando el 12 jun 2026**. La misión no observó R Dra con D6 después de esa fecha. Por decisión del dueño (§7.1, opción b), `test_r_dra_samples_full_baseline` ahora compara contra la última fecha D6 presente en el índice y queda documentado en `docs/FINDINGS.md`.
 
-**Para cerrar la Fase 0:** desplegar la API (`make deploy-api`) y repetir el benchmark después
-del despliegue, con una semilla nueva, para comparar con la medición previa.
+**Fase 0 cerrada** el 5 dic 2026 tras desplegar la API, verificar la mejora de latencia con semilla nueva (`20261207`), validar GAVO contra ESA en 6 conos, asegurar la clave de caché por versión de índice y calibración, reducir el contexto Docker y aplicar la decisión de R Dra.
 
 ---
 
@@ -186,7 +182,7 @@ auditorías de accesibilidad. Se reconsideran cuando terminen E1 y E2.
 No hay CI. Antes de cada despliegue se corre esto:
 
 ```sh
-uv run pytest -q                  # ~6 s; hoy: 204 pasan, 1 falla conocida (R Dra, §7)
+uv run pytest -q                  # ~25 s; 207 pasan, 0 fallan (9 de red deseleccionadas)
 cd apps/web
 npm run check && npx vitest run tests && npm run build
 PLAYWRIGHT_BASE_URL=https://breathingcomets.org npx playwright test --trace off   # después de desplegar
@@ -197,19 +193,16 @@ suites nuevas ni se reescriben las existentes.
 
 ---
 
-## 7. Decisiones pendientes del dueño del proyecto
+## 7. Decisiones del dueño del proyecto
 
-1. **R Dra D6.** La prueba pide D6 en septiembre de 2026, pero el índice actualizado demuestra
-   que la misión no observó R Dra con D6 después del 12 jun 2026. Hay dos opciones:
-   - **(a)** dejarla fallando como recordatorio;
-   - **(b)** cambiar la aserción para que pida "la última fecha D6 disponible en el índice" y
-     documentar el motivo en FINDINGS.
-
-   Recomendación: **(b)**, porque la prueba exige algo que los datos no pueden dar.
-2. **Gaia DR4.** Ya está publicado. Recomendación: seguir con DR3 hasta terminar E3, y migrar
+1. **R Dra D6 (resuelto — opción b).** El índice actualizado demuestra que la misión no observó
+   R Dra con D6 después del 12 jun 2026. Se aplicó la opción **(b)**: `test_r_dra_samples_full_baseline`
+   pide la última fecha D6 disponible en el índice y el motivo quedó documentado en `docs/FINDINGS.md`.
+2. **Gaia DR4 (resuelto — seguir con DR3).** Seguir con DR3 hasta terminar E3, y migrar a DR4
    como un cambio aparte, medido y documentado.
-3. **Despliegue de la API.** Las tareas 0.1, 0.2, 0.3 y 0.6 necesitan `make deploy-api` desde
-   una máquina con `flyctl` autenticado.
+3. **Despliegue de la API (Fase 0 cerrada; cambios incrementales pendientes).** La Fase 0 quedó
+   desplegada y verificada. Los ajustes posteriores (clave de caché con versión de índice y
+   `.dockerignore`) quedan listos para el próximo `make deploy-api`.
 
 ---
 
@@ -217,8 +210,8 @@ suites nuevas ni se reescriben las existentes.
 
 | Semanas | Trabajo |
 |---|---|
-| 0 (hecho) | Fase 0 |
-| 1 | Desplegar la API, benchmark posterior, decisiones del §7, tarea 2.1 (objetos móviles) |
+| 0 (cerrada) | Fase 0 |
+| 1 | Despliegue y benchmark posterior cerrados; tarea 2.1 (objetos móviles) |
 | 2–3 | E1 y E2, tarea 2.2 (aviso de saturación) |
 | 4–6 | Generadores en el repo, E5 y E6, tarea 2.3 (descarga) |
 | 7 | VALIDATION.md, README, Method y la nota RNAAS |
@@ -231,3 +224,7 @@ suites nuevas ni se reescriben las existentes.
 - `docs/verification/post-challenge-production-e2e.txt`: 73/73 en producción antes de la Fase 0.
 - `docs/verification/latency-2026-12-05-before.json`: benchmark de la API desplegada antes de
   la Fase 0.
+- `docs/verification/latency-2026-12-05-after.json`: benchmark de la API desplegada después de
+  la Fase 0 (semilla 20261207).
+- `docs/verification/gaia-gavo-validation-2026-12-05.json`: comparación GAVO `gaia.dr3lite` vs
+  ESA `gaiadr3.gaia_source` en 6 conos.
