@@ -59,8 +59,8 @@ def fit_co2_rate(wavelength, bandwidth, flux_jy, error_jy, r_au, delta_au, apert
     """
     lam, bw, flux, error, r, delta = np.broadcast_arrays(
         wavelength, bandwidth, flux_jy, error_jy, r_au, delta_au)
-    if lam.ndim != 1 or len(lam) < 5 or aperture_px <= 0:
-        raise ValueError("At least five one-dimensional samples are required")
+    if lam.ndim != 1 or len(lam) < 6 or aperture_px <= 0:
+        raise ValueError("At least six one-dimensional samples are required")
     if not all(np.all(np.isfinite(a)) for a in (lam, bw, flux, error, r, delta)):
         raise ValueError("Nonfinite spectral input")
     if any(np.any(a <= 0) for a in (lam, bw, error, r, delta)):
@@ -79,8 +79,8 @@ def fit_co2_rate(wavelength, bandwidth, flux_jy, error_jy, r_au, delta_au, apert
             matrix = np.column_stack((np.full_like(lam, 1e-16), (lam-4.26)*1e-16, band))
             weighted = matrix/uncertainty[:, None]
             parameters = np.linalg.lstsq(weighted, observed/uncertainty, rcond=None)[0]
-            # Four fitted parameters include the selected profile temperature.
-            chi2 = float(np.sum(((observed-matrix@parameters)/uncertainty)**2)/(len(lam)-4))
+            # Five fitted/selected parameters: 3 linear (intercept, slope, Q) + 2 grid-searched (temperature, extra_width).
+            chi2 = float(np.sum(((observed-matrix@parameters)/uncertainty)**2)/(len(lam)-5))
             covariance = np.linalg.inv(weighted.T@weighted)
             fit = Co2Rate(float(parameters[-1]*1e27),
                           float(np.sqrt(covariance[-1, -1]*max(1, chi2))*1e27),
