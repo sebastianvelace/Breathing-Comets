@@ -187,11 +187,12 @@ def pick_sbdb_match(matches, query):
 
 
 def track_candidates(obj):
-    """Horizons identifiers to try, most specific last resort. A numbered periodic comet such as
-    ``29P`` has several apparition records, so its bare designation is ambiguous and Horizons answers
-    "no ephemeris"; ``DES=<des>; CAP`` selects the apparition closest to the requested time."""
+    """Horizons identifiers to try, most specific last resort. Numbered minor planets such as ``1``
+    (Ceres) collide with Horizons major-body IDs (1 = Mercury barycenter) unless suffixed with ``;``.
+    Numbered periodic comets such as ``29P`` can have several apparition records, so ``DES=<des>; CAP``
+    selects the apparition closest to the requested time."""
     des = obj["des"]
-    candidates = [des]
+    candidates = [f"{des};"] if des.isdigit() else [des]
     if obj.get("prefix") == "P" or des.endswith("P") or "P/" in des:
         candidates.append(f"DES={des}; CAP")
     if obj.get("spkid"):

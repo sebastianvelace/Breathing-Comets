@@ -11,6 +11,8 @@ def test_candidates_for_periodic_and_non_periodic_comets():
     # a non-periodic comet keeps its plain designation first and adds no CAP form
     assert known.track_candidates({"des": "2025 N1", "prefix": "C", "spkid": "1004083"}) == ["2025 N1", "1004083"]
     assert known.track_candidates({"des": "2025 N1"}) == ["2025 N1"]
+    # numbered asteroids append ';' so '1' (Ceres) does not match major body 1 (Mercury barycenter)
+    assert known.track_candidates({"des": "1", "spkid": "2000001"}) == ["1;", "2000001"]
 
 
 def test_first_resolving_identifier_wins(monkeypatch):

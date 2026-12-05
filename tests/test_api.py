@@ -150,3 +150,46 @@ def test_dockerignore_keeps_api_inputs_and_excludes_bloat():
     for excluded in ("video/film/shot.mp4", "apps/web/src/routes/+page.svelte", "apps/web/node_modules/svelte/package.json", "apps/web/build/index.html", "data/cache/test.json", "docs/BUILD.md"):
         assert _match_dockerignore(excluded, rules), f"{excluded} should be excluded by .dockerignore"
     assert '"--no-access-log"' in (ROOT / "services/api/Dockerfile").read_text()
+
+
+def test_track_windows_splits_coverage_into_at_most_45_day_intervals(monkeypatch, tmp_path):
+    import numpy as np
+    from fastapi.testclient import TestClient
+    from services.api.app import main, science
+    from spxcore import ephem
+
+    monkeypatch.setattr(science, "CACHE_DIR", tmp_path)
+    fake_rows = {
+        60800.0: [{"obs_id": "A1", "det": 4}, {"obs_id": "A2", "det": 5}],
+        60810.0: [{"obs_id": "A3", "det": 4}],
+        60870.0: [{"obs_id": "B1", "det": 6}],
+    }
+
+    class FakeTable:
+        def __getitem__(self, col):
+            assert col == "t_min"
+            import pyarrow as pa
+            return pa.array([60800.0, 60870.0])
+
+    class FakeIndex:
+        version = "test:60870"
+        table = FakeTable()
+
+        def query(self, ra, dec, det, t0, t1):
+            out = []
+            for mjd, rows in fake_rows.items():
+                if t0 <= mjd <= t1:
+                    out.extend(rows)
+            return out
+
+    monkeypatch.setattr(science, "get_index", lambda: FakeIndex())
+    monkeypatch.setattr(ephem, "horizons_positions", lambda track, mjds: np.column_stack((np.full(len(mjds), 150.0), np.full(len(mjds), 12.0))))
+    client = TestClient(main.app)
+    res = client.get("/v1/track-windows", params={"track": "DES=29P; CAP"})
+    assert res.status_code == 200
+    body = res.json()
+    assert len(body["windows"]) == 2
+    assert all(w["t1"] - w["t0"] <= 45.0 for w in body["windows"])
+    assert body["windows"][0]["detectors"] == [4, 5]
+    assert body["windows"][0]["exposures"] == 3
+    assert body["windows"][1]["detectors"] == [6]

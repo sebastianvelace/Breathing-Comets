@@ -139,6 +139,13 @@ async def exposures(ra: Ra, dec: Dec, fov: Annotated[float, Query(ge=.05, le=.5)
     return JSONResponse(rows, headers={"Cache-Control": "public, max-age=3600"})
 
 
+@app.get("/v1/track-windows")
+async def track_windows(track: str = Query(min_length=1, max_length=100),
+                        det: str = Query(default="all", pattern="^(all|[1-6])$")):
+    payload = await science.track_windows(track, det)
+    return JSONResponse(payload, headers={"Cache-Control": "public, max-age=86400"})
+
+
 def validate_interval(t0, t1):
     if t0 is not None and t1 is not None and t0 > t1:
         raise science.ScienceError("INVALID_INTERVAL", "api", "t0 must not exceed t1", 422, 0)

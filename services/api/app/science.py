@@ -132,6 +132,53 @@ async def tracked_rows(ra, dec, detector, t0, t1, track):
     return [{**r, "track_ra": float(p[0]), "track_dec": float(p[1])} for r, p in zip(rows, exact)]
 
 
+async def track_windows(track, detector="all"):
+    """Partition SPHEREx index coverage for a moving target into <=45-day windows."""
+    idx = get_index()
+    key = cache_path("track_windows", [track, str(detector), idx.version])
+    if key.is_file():
+        return json.loads(key.read_text())
+    import pyarrow.compute as pc
+
+    t_lo = float(pc.min(idx.table["t_min"]).as_py())
+    t_hi = float(pc.max(idx.table["t_min"]).as_py())
+    mjds = np.arange(np.floor(t_lo), np.ceil(t_hi) + 1.0, 1.0)
+    positions = await asyncio.to_thread(ephem.horizons_positions, track, mjds)
+    hits = []
+    for mjd_day, (ra_pos, dec_pos) in zip(mjds, positions):
+        rows = idx.query(float(ra_pos), float(dec_pos), detector, float(mjd_day - 0.6), float(mjd_day + 0.6))
+        if rows:
+            hits.append((float(mjd_day), float(ra_pos), float(dec_pos), rows))
+    groups = []
+    for hit in hits:
+        if not groups or hit[0] + 0.5 - (groups[-1][0][0] - 0.5) > 45.0:
+            groups.append([hit])
+        else:
+            groups[-1].append(hit)
+    windows = []
+    for group in groups:
+        t0 = round(group[0][0] - 0.5, 4)
+        t1 = round(min(t0 + 44.5, group[-1][0] + 0.5), 4)
+        seen = {}
+        for _, _, _, rows in group:
+            for row in rows:
+                seen[(row["obs_id"], row["det"])] = row
+        mid = group[len(group) // 2]
+        windows.append({
+            "t0": t0,
+            "t1": t1,
+            "start": Time(t0, format="mjd", scale="utc").iso[:10],
+            "end": Time(t1, format="mjd", scale="utc").iso[:10],
+            "exposures": len(seen),
+            "detectors": sorted({int(row["det"]) for row in seen.values()}),
+            "ra": round(mid[1], 6),
+            "dec": round(mid[2], 6),
+        })
+    payload = {"track": track, "index_t0": t_lo, "index_t1": t_hi, "windows": windows}
+    atomic_json(key, payload)
+    return payload
+
+
 async def build_stack(ra, dec, fov, detector, t0, t1, max_frames, include_var, track, difference=False):
     path = cache_path("diff" if difference else "stack", [ra, dec, fov, detector, t0, t1, max_frames, include_var, track, get_index().version, calib.SWCS, 2], ".spxf.gz")
     if path.is_file():
