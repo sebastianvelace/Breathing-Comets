@@ -169,6 +169,16 @@ describe("landing messages", () => {
   it("never uses a decimal comma in Spanish numbers", () => {
     for (const k of keys(es)) expect(es[k], k).not.toMatch(/\d,\d/);
   });
+
+  it("uses concise Option C hero copy without promising moving stars", () => {
+    expect(en.landing_hero_lede).toContain("102 colors of infrared light");
+    expect(es.landing_hero_lede).toContain("102 colores de luz infrarroja");
+    for (const dict of [en, es]) {
+      const heroWords = `${dict.landing_hero_title} ${dict.landing_hero_lede}`.trim().split(/\s+/);
+      expect(heroWords.length).toBeLessThanOrEqual(150);
+      expect(dict.landing_hero_lede.toLowerCase()).not.toMatch(/stars?\s+mov|estrellas\s+(que\s+)?se\s+muev|estrellas\s+moverse/);
+    }
+  });
 });
 
 describe("published 3I/ATLAS packet", () => {

@@ -11,9 +11,13 @@ async function noHorizontalScroll(page: Page) {
 }
 
 test("hero opens the Barnard story with real frames", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The sky is breathing.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("An open viewer for the infrared sky.");
+  await expect(page.locator("p.lede")).toContainText("102 colors of infrared light");
+  await noHorizontalScroll(page);
   const cta = page.getByTestId("open-sky");
+  await expect(cta).toBeVisible();
   await expect(cta).toHaveAttribute("href", "/explore?target=barnard&ui=story");
   await cta.click();
   await expect(page).toHaveURL(/\/explore\?target=barnard&ui=story$/);
@@ -119,9 +123,12 @@ test("visible focus ring on the primary action", async ({ page }) => {
 });
 
 test("/es is Spanish with decimal points", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/es");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("El cielo respira.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Un visor abierto del cielo infrarrojo.");
+  await expect(page.locator("p.lede")).toContainText("102 colores de luz infrarroja");
+  await noHorizontalScroll(page);
   await expect(page.getByTestId("open-sky")).toHaveAttribute(
     "href",
     "/es/explore?target=barnard&ui=story",
@@ -132,10 +139,13 @@ test("/es is Spanish with decimal points", async ({ page }) => {
 });
 
 test.describe("mobile", () => {
-  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
-  test("no horizontal scroll in either language", async ({ page }) => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("no horizontal scroll and hero fits cleanly at 390px in either language", async ({ page }) => {
     for (const path of ["/", "/es"]) {
       await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByTestId("open-sky")).toBeVisible();
+      await noHorizontalScroll(page);
       await page.locator("#targets").scrollIntoViewIfNeeded();
       await noHorizontalScroll(page);
     }

@@ -231,11 +231,11 @@
     min-height: min(86vh, 860px);
   }
   h1 {
-    font-size: clamp(52px, 8vw, 112px);
+    font-size: clamp(42px, 5.8vw, 84px);
     font-weight: 600;
-    line-height: 0.96;
-    letter-spacing: -0.045em;
-    margin-bottom: 32px;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    margin-bottom: 24px;
     text-wrap: balance;
   }
   .w {
@@ -255,11 +255,11 @@
     }
   }
   .lede {
-    font-size: clamp(18px, 1.6vw, 22px);
+    font-size: clamp(17px, 1.45vw, 20px);
     line-height: 1.55;
     color: var(--ink-2);
-    max-width: 34ch;
-    margin-bottom: 40px;
+    max-width: 46ch;
+    margin-bottom: 32px;
     animation: rise 1000ms var(--ease) 700ms both;
   }
   .actions {
