@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Breathing Comets: Public SPHEREx Time-Domain, Forced-ePSF Spectrum, and Comet/NEO Explorer"
+message: "If you use this software or derived datasets in research, please cite it using this metadata."
+type: software
+authors:
+  - family-names: "Velandia Acevedo"
+    given-names: "Sebastián"
+    email: "sebastianvelace@gmail.com"
+    affiliation: "Universidad Nacional de Colombia"
+repository-code: "https://github.com/sebastianvelace/Breathing-Comets"
+url: "https://breathingcomets.org"
+license: "GPL-3.0"
+keywords:
+  - "astronomy"
+  - "SPHEREx"
+  - "infrared spectroscopy"
+  - "comets"
+  - "asteroids"
+  - "forced photometry"
+date-released: "2026-12-05"

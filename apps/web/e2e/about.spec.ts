@@ -8,6 +8,8 @@ test("about page states what it is, the challenge, the credits and the AI use", 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("About");
   await expect(page.locator("main section")).toHaveCount(6);
   await expect(page.getByText("Planet X and SPHEREx", { exact: false })).toBeVisible();
+  await expect(page.getByText("Sebastián Velandia Acevedo", { exact: false })).toBeVisible();
+  await expect(page.getByText("Universidad Nacional de Colombia", { exact: false })).toBeVisible();
   await expect(page.getByText("not a NASA product", { exact: false })).toBeVisible();
   await expect(page.getByText("Scientific sky plates are real SPHEREx observations", { exact: false })).toBeVisible();
   const table = page.getByTestId("about-sources");

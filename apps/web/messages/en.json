@@ -360,7 +360,7 @@
   "about_s1_p2": "Everything shown is a real SPHEREx frame or a measurement made from one, with its uncertainty and its caveats. Where something is not available or not verified, the page says so instead of filling the gap.",
   "about_s2": "The challenge",
   "about_s2_p1": "Planet X and SPHEREx, an advanced challenge of the NASA Space Apps Challenge 2026. The brief asks for a public web tool that displays SPHEREx images and makes it easy for anyone to see how they change over time. Pluto was found by comparing two images of the same sky; the same idea, applied to infrared images, is the starting point here.",
-  "about_s2_p2": "Team: Breathing Comets.",
+  "about_s2_p2": "Author: Sebastián Velandia Acevedo · Universidad Nacional de Colombia (NASA Space Apps team: Breathing Comets).",
   "about_s3": "Where to start",
   "about_l_sky": "Open the sky: Barnard's Star, with its real frames and the Gaia prediction of its motion",
   "about_l_comets": "Comet atlas: CO₂ released by {n} comets, with status, uncertainty and caveats",
