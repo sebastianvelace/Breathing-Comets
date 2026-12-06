@@ -1,4 +1,4 @@
-.PHONY: dev api test check deploy-api
+.PHONY: dev api test check reproduce deploy-api
 
 dev:
 	cd apps/web && npm run dev
@@ -11,6 +11,9 @@ test:
 
 check:
 	cd apps/web && npm run check && npm run build
+
+reproduce:
+	uv run python pipelines/reproduce.py
 
 deploy-api:
 	flyctl deploy . --config services/api/fly.toml --dockerfile "$(CURDIR)/services/api/Dockerfile" --remote-only --ha=false

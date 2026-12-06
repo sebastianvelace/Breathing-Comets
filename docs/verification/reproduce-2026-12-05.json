@@ -1,0 +1,758 @@
+{
+  "pipelines_executed": [
+    "channels_lite",
+    "export_comets",
+    "neo_validation_references",
+    "landing_media",
+    "landing_3i",
+    "comet_pages",
+    "build_info"
+  ],
+  "counts": {
+    "byte_identical": 85,
+    "volatile_only": 6,
+    "content_diff": 0
+  },
+  "missing_private_generators": [
+    {
+      "script": "research/11_band_physical.py",
+      "outputs": [
+        "data/derived/comets/3I_aug2025_physical.json",
+        "data/derived/comets/spectra/*.csv"
+      ],
+      "status": "absent_from_repo"
+    },
+    {
+      "script": "research/13_census_physical.py",
+      "outputs": [
+        "data/derived/comets/co2_census_physical.csv",
+        "data/derived/comets/co_census_final.csv",
+        "data/derived/comets/h2o_census.csv",
+        "data/derived/comets/q_vs_aperture.csv"
+      ],
+      "status": "absent_from_repo"
+    },
+    {
+      "script": "research/feasibility/neatm.py",
+      "outputs": [
+        "apps/web/static/data/neo/index.json",
+        "apps/web/static/data/neo/*.json"
+      ],
+      "status": "absent_from_repo"
+    },
+    {
+      "script": "research/feasibility/neo_cv_psf.py",
+      "outputs": [
+        "apps/web/static/data/neo/validation.json"
+      ],
+      "status": "absent_from_repo"
+    },
+    {
+      "script": "research/28_export_static.py",
+      "outputs": [
+        "apps/web/static/data/targets/*",
+        "apps/web/static/data/calibration.json"
+      ],
+      "status": "absent_from_repo"
+    }
+  ],
+  "files": [
+    {
+      "path": "apps/web/src/lib/data/channels-lite.json",
+      "status": "byte_identical",
+      "bytes": 1529,
+      "sha256": "0fc1da5c04ff296db5afadcbf81183fe8d1a5abd830e61e4ec11257055c1ff20",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/data/build.json",
+      "status": "volatile_only",
+      "bytes_before": 1211,
+      "bytes_after": 1211,
+      "sha256_before": "896de9c543cbbacb8a905c161bbe2df1fc1b5f6342acc546e8ce25e6dd31178b",
+      "sha256_after": "4b7e14d6c8bedc1ee9c1553278708199f884120936d35b8a10fa87aae2ccc7d2",
+      "diffs": [
+        {
+          "path": "generated",
+          "before": "2026-12-05T17:56Z",
+          "after": "2026-12-06T01:39Z",
+          "volatile": true
+        },
+        {
+          "path": "git.commit",
+          "before": "8bc47f893b0cf9030677ccef4c018937caac7a1f",
+          "after": "4f06043b81d79b59a54b7eb49b0ebc1a70443c66",
+          "volatile": true
+        }
+      ]
+    },
+    {
+      "path": "apps/web/static/data/comets/29p-schwassmann-wachmann.json",
+      "status": "volatile_only",
+      "bytes_before": 29703,
+      "bytes_after": 29703,
+      "sha256_before": "638d033402d967a916db28c8b8bacf7c23e494c9a338a29cde5b888987f36c41",
+      "sha256_after": "f06adec82c6fdabc1968449c0fce3799bab911759a63e86c882dfd91a7895d34",
+      "diffs": [
+        {
+          "path": "generated",
+          "before": "2026-12-05T23:10Z",
+          "after": "2026-12-06T01:39Z",
+          "volatile": true
+        }
+      ]
+    },
+    {
+      "path": "apps/web/static/data/comets/3i-atlas/landing.json",
+      "status": "volatile_only",
+      "bytes_before": 10687,
+      "bytes_after": 10687,
+      "sha256_before": "b30d602160e78e9ff8ed1290f9c13bda6c8fcc81a0c283f6d25585bdaacd8ae9",
+      "sha256_after": "6b25b7c052a914d9a9953e27f60f7fe84c2d2884570f73ce0dc1b024d32d9388",
+      "diffs": [
+        {
+          "path": "generated",
+          "before": "2026-12-05T23:10Z",
+          "after": "2026-12-06T01:39Z",
+          "volatile": true
+        }
+      ]
+    },
+    {
+      "path": "apps/web/static/data/comets/3i-atlas.json",
+      "status": "volatile_only",
+      "bytes_before": 24660,
+      "bytes_after": 24660,
+      "sha256_before": "8d29b3e0a679a0fdb37c181cf74c196d10e9117eac8960da2f79c41bc040ebce",
+      "sha256_after": "929e2bba9f16e21c2ac7115a2d80b5d47a4ef9c76d504bc698202aea80855dd2",
+      "diffs": [
+        {
+          "path": "generated",
+          "before": "2026-12-05T23:10Z",
+          "after": "2026-12-06T01:39Z",
+          "volatile": true
+        }
+      ]
+    },
+    {
+      "path": "apps/web/static/data/comets/index.json",
+      "status": "volatile_only",
+      "bytes_before": 35294,
+      "bytes_after": 35294,
+      "sha256_before": "154c68d8678bc7e2a63cdd5f6d10d5b45035c9e57a5926bc9f00ae07648bd718",
+      "sha256_after": "bf044f5ec1d1ae7821f86f3951bfd559fc5d01bb3a9664e2a3e729398914331d",
+      "diffs": [
+        {
+          "path": "generated",
+          "before": "2026-12-05T23:10Z",
+          "after": "2026-12-06T01:39Z",
+          "volatile": true
+        }
+      ]
+    },
+    {
+      "path": "apps/web/static/data/neo/validation_diameters.json",
+      "status": "byte_identical",
+      "bytes": 5470,
+      "sha256": "30e9057f3a54c21c3e04446bf13936014d16cd29ee684fbf187614a38e362c3c",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k0.webp",
+      "status": "byte_identical",
+      "bytes": 1004,
+      "sha256": "3d387256d10795fd7465cc2856349360ce858e93bea2bf925bb27614a896811a",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k1.webp",
+      "status": "byte_identical",
+      "bytes": 1014,
+      "sha256": "fec9c856396a83ac9d79657d56349576c86134c29dcd866f007c1263e17321f0",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k10.webp",
+      "status": "byte_identical",
+      "bytes": 962,
+      "sha256": "2e4e356f2637b9aca6edd2149be40a92ecd12ad71b43658436d2249eac441ace",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k11.webp",
+      "status": "byte_identical",
+      "bytes": 888,
+      "sha256": "c212749f2a35cf0c7e3dca9e577c6261078502e590dfdfeb1fa2f59f371aba6f",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k12.webp",
+      "status": "byte_identical",
+      "bytes": 894,
+      "sha256": "4bfac882041a02eb59e57e6aacc2b0bf191a26c5b5e75a96fed54ba6a5436cd5",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k13.webp",
+      "status": "byte_identical",
+      "bytes": 1138,
+      "sha256": "2e97eb743322f4859e4a0bbcf3889ff427f8795bc509bed2e44b7fefcaafbc3d",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k14.webp",
+      "status": "byte_identical",
+      "bytes": 1106,
+      "sha256": "7b6744f13d561227f26f637c9da180d3f07745ca4a6a730a085264a6fb78fadb",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k15.webp",
+      "status": "byte_identical",
+      "bytes": 1094,
+      "sha256": "31b51f67b87f26a0d5f2366bf072fd783a13e5eb0a5121fc41c1652d2adf8732",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k16.webp",
+      "status": "byte_identical",
+      "bytes": 1072,
+      "sha256": "e556b3474258f759465012d0c067802bfe36a9e1210e1735252f56748cddbe27",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k17.webp",
+      "status": "byte_identical",
+      "bytes": 1030,
+      "sha256": "f95cb61aa54c4b96a9229b103295993c6a133e25aa4a9c83b67be3386aff2ba8",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k18.webp",
+      "status": "byte_identical",
+      "bytes": 1002,
+      "sha256": "ceabcd210a05288a2d930c9529727d4d32c20708e128db4577e733e521302065",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k19.webp",
+      "status": "byte_identical",
+      "bytes": 956,
+      "sha256": "61926625e74dcf4704676da6afd0793232cb18c115742bc34a7ca2f516695690",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k2.webp",
+      "status": "byte_identical",
+      "bytes": 998,
+      "sha256": "68842e46c6026de3e77405401b892a13dc0ec1026c1b659b95fb17531193b015",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k20.webp",
+      "status": "byte_identical",
+      "bytes": 966,
+      "sha256": "7ce4c6b9c1440bca98d99107f28eae5362b1e6aa2626b5e09ee7a6b5d29b8ea7",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k21.webp",
+      "status": "byte_identical",
+      "bytes": 1042,
+      "sha256": "b79b8e26590962add908015380cc1a05a1fdb62b9a3893a863ca1aea79109733",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k22.webp",
+      "status": "byte_identical",
+      "bytes": 960,
+      "sha256": "ef1e0a93fa98dd9631cb8627db7cdbcbc9f2d226c2355c0786321c086c7b3e23",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k23.webp",
+      "status": "byte_identical",
+      "bytes": 958,
+      "sha256": "1c45f09dea9326ed6cee324b10c4dd579e6e681d6e242c6622b4e263bf2a2886",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k24.webp",
+      "status": "byte_identical",
+      "bytes": 996,
+      "sha256": "fc00df4a2639d3057363e62dce7859a6d370baf73590e13cbddbed75b15a2cdd",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k25.webp",
+      "status": "byte_identical",
+      "bytes": 1402,
+      "sha256": "52e3ad3eb46d7f5f7e1f36323bb5c16e32b8aeb0aad0adc355c42b6b45591ff5",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k26.webp",
+      "status": "byte_identical",
+      "bytes": 1374,
+      "sha256": "61f9856b43460f913bb3628bd2bc0960e8653dd4602e8e7b9294ae873c427eb4",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k27.webp",
+      "status": "byte_identical",
+      "bytes": 1354,
+      "sha256": "ddd1e72abddd40626f27eacaa5f146ca6e0542a4fdacb7294e51c8d54614d4c9",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k28.webp",
+      "status": "byte_identical",
+      "bytes": 1158,
+      "sha256": "e7bb36beba37ca5d99f41dbdab1ef7b8941a3af8978be940a5017ccda54c1cf4",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k29.webp",
+      "status": "byte_identical",
+      "bytes": 1076,
+      "sha256": "dca627aad1ec67366add93452b37873575ea91819c0f1167fb87aa266fe87c49",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k3.webp",
+      "status": "byte_identical",
+      "bytes": 984,
+      "sha256": "97a6851ecb753916e4c0099844e785e895923ec91cf8b722e1c4a5bcc889777e",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k30.webp",
+      "status": "byte_identical",
+      "bytes": 1068,
+      "sha256": "0770a62f2715a5f22fe8088e5b2312a77558dfdc3daba687a30ca7d500d4eae4",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k31.webp",
+      "status": "byte_identical",
+      "bytes": 1124,
+      "sha256": "8014a11a623fb7b03c1302a124c47e1f827ed8499c4480a92c18d3e49f0c3aba",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k32.webp",
+      "status": "byte_identical",
+      "bytes": 1108,
+      "sha256": "f22f1228a4d7a0a6ac8235c3b453c574a35c350bd6f3fd880b29f9fcf8bd5917",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k33.webp",
+      "status": "byte_identical",
+      "bytes": 1066,
+      "sha256": "a8d33f89b76da6e17db39920817fef90e2cbba053f99123c8dae2fb6b64e0a58",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k4.webp",
+      "status": "byte_identical",
+      "bytes": 1150,
+      "sha256": "3930973df7848f68b66db13c50a6ae9eadd5e812229b5b17697b920b180849de",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k5.webp",
+      "status": "byte_identical",
+      "bytes": 1164,
+      "sha256": "75ee7f448cc191f850eab251a707d99d57479f99efe25661dff1092ab234cc2a",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k6.webp",
+      "status": "byte_identical",
+      "bytes": 1158,
+      "sha256": "9ed96a3c56322e67d40ff92095a170e96581e37d3f275e6115935498a32ec25c",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k7.webp",
+      "status": "byte_identical",
+      "bytes": 1116,
+      "sha256": "0ddce2ae964829edea418ab67ac6b3b9aec016b77c4c64f2d97c92c0446b02ba",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k8.webp",
+      "status": "byte_identical",
+      "bytes": 1140,
+      "sha256": "d8a086f061802cbd8ab2ca2c8fd844d1158c08282a40a666a7a68b1d64b499f7",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/29p-schwassmann-wachmann-2025-12-k9.webp",
+      "status": "byte_identical",
+      "bytes": 966,
+      "sha256": "6e6c48274741ed4e29057c023f72947bd308c509f5b1d19bf0db936e42d9cfea",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k0.webp",
+      "status": "byte_identical",
+      "bytes": 1020,
+      "sha256": "131111c8d012410f75579269c6f24a1a8bb5ff6bf74d38dad276136c159739c8",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k1.webp",
+      "status": "byte_identical",
+      "bytes": 1032,
+      "sha256": "d2210b25a51f903dc7618837a7021ee7d27930e15c3f14a355deefea689cb3f1",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k10.webp",
+      "status": "byte_identical",
+      "bytes": 1008,
+      "sha256": "43a1c0f7e4e7dbe0b4e65cf4d2100b54351c0455ec92b2358aeadc2dd3ba7b42",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k11.webp",
+      "status": "byte_identical",
+      "bytes": 998,
+      "sha256": "28b0d418a4924856fca166bf679c85d6b486ad0f8747e050c310edd5c721269a",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k12.webp",
+      "status": "byte_identical",
+      "bytes": 986,
+      "sha256": "982125fecdcf388f10eb9967ee5fc4fb8040aa1646fec73e5abe6e1cc92826a4",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k13.webp",
+      "status": "byte_identical",
+      "bytes": 974,
+      "sha256": "9f4fd6ec262332deabe44c67a6a2b84e1234d21423e44d66ece7e7e71c904441",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k2.webp",
+      "status": "byte_identical",
+      "bytes": 1056,
+      "sha256": "a8f16631f57e0e99ab3e759b0167e94fe60bb3e9e88c6832b47b045944588c01",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k3.webp",
+      "status": "byte_identical",
+      "bytes": 1040,
+      "sha256": "0cdf911ba5b5e409fa50b30048a3915e92f391d5fda9f20023f26b079683cb73",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k4.webp",
+      "status": "byte_identical",
+      "bytes": 1160,
+      "sha256": "1c741211d8e9bc61b133708a54171f6452dc4bb2106e330e1bd50c567b4d025d",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k5.webp",
+      "status": "byte_identical",
+      "bytes": 990,
+      "sha256": "2fec44171fbf0e5b40f26e5dd42be1f7adfe947d27228d689a6de62091351bca",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k8.webp",
+      "status": "byte_identical",
+      "bytes": 1026,
+      "sha256": "7429ad3b550b32165fa1a80e2a050342d7f32af8f932277b47a8e52ac2f75a87",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-08-k9.webp",
+      "status": "byte_identical",
+      "bytes": 1018,
+      "sha256": "f27fffd2f86a41e7733b91fc33d81fc01a27b2b95623de07eb18aa2bc47c437d",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k0.webp",
+      "status": "byte_identical",
+      "bytes": 726,
+      "sha256": "b0600e8d6183677d0aa25cdfcb5697cd7bb543db3b96a7abf5d48d76bf6b1489",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k1.webp",
+      "status": "byte_identical",
+      "bytes": 712,
+      "sha256": "d6c478b23fd5655c9f223f3d21245ee611771333bd37bd69f412c61ab968d0cf",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k2.webp",
+      "status": "byte_identical",
+      "bytes": 720,
+      "sha256": "f61711da382e6c7674b1daa7b100059999e36914479577c3526254906129a4c7",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k3.webp",
+      "status": "byte_identical",
+      "bytes": 726,
+      "sha256": "beed0e1c71332b9de6b3d6e25649d1d28c9a1b6748bd1cb16a1a2f1585dc1a87",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k4.webp",
+      "status": "byte_identical",
+      "bytes": 772,
+      "sha256": "f5de5163961c20ff3b8e161eec6c1af4c4761c4085ce1c8e9a37d882de30cc9a",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k5.webp",
+      "status": "byte_identical",
+      "bytes": 780,
+      "sha256": "28fc7c3227ad13a9e46db65bf435f2db4fd83a0543ba4c3fa1ac9a56befbf405",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k6.webp",
+      "status": "byte_identical",
+      "bytes": 1046,
+      "sha256": "dc83a171f275cd43d783afe8a44a60d01d6b4f5193a59c9d15d5346f98e113c5",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k7.webp",
+      "status": "byte_identical",
+      "bytes": 960,
+      "sha256": "1cbd5e4ea17b90dcd773fa38619c4bc9b5c1d89ce8b9ec274fc95a0e23cc2cce",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k8.webp",
+      "status": "byte_identical",
+      "bytes": 706,
+      "sha256": "5ba11e94b95b400e5e334c108d9a041c46b2d6dbe400f2492246210972b81306",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/comets/3i-atlas-2025-12-k9.webp",
+      "status": "byte_identical",
+      "bytes": 842,
+      "sha256": "8f3b626814ad33c827814067bf3a8f88322d1afa8a07c71b87e24f1f4ef66050",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k0.webp",
+      "status": "byte_identical",
+      "bytes": 1020,
+      "sha256": "131111c8d012410f75579269c6f24a1a8bb5ff6bf74d38dad276136c159739c8",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k1.webp",
+      "status": "byte_identical",
+      "bytes": 1032,
+      "sha256": "d2210b25a51f903dc7618837a7021ee7d27930e15c3f14a355deefea689cb3f1",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k10.webp",
+      "status": "byte_identical",
+      "bytes": 1008,
+      "sha256": "43a1c0f7e4e7dbe0b4e65cf4d2100b54351c0455ec92b2358aeadc2dd3ba7b42",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k11.webp",
+      "status": "byte_identical",
+      "bytes": 998,
+      "sha256": "28b0d418a4924856fca166bf679c85d6b486ad0f8747e050c310edd5c721269a",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k12.webp",
+      "status": "byte_identical",
+      "bytes": 986,
+      "sha256": "982125fecdcf388f10eb9967ee5fc4fb8040aa1646fec73e5abe6e1cc92826a4",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k13.webp",
+      "status": "byte_identical",
+      "bytes": 974,
+      "sha256": "9f4fd6ec262332deabe44c67a6a2b84e1234d21423e44d66ece7e7e71c904441",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k2.webp",
+      "status": "byte_identical",
+      "bytes": 1056,
+      "sha256": "a8f16631f57e0e99ab3e759b0167e94fe60bb3e9e88c6832b47b045944588c01",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k3.webp",
+      "status": "byte_identical",
+      "bytes": 1040,
+      "sha256": "0cdf911ba5b5e409fa50b30048a3915e92f391d5fda9f20023f26b079683cb73",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k4.webp",
+      "status": "byte_identical",
+      "bytes": 1160,
+      "sha256": "1c741211d8e9bc61b133708a54171f6452dc4bb2106e330e1bd50c567b4d025d",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k5.webp",
+      "status": "byte_identical",
+      "bytes": 990,
+      "sha256": "2fec44171fbf0e5b40f26e5dd42be1f7adfe947d27228d689a6de62091351bca",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k8.webp",
+      "status": "byte_identical",
+      "bytes": 1026,
+      "sha256": "7429ad3b550b32165fa1a80e2a050342d7f32af8f932277b47a8e52ac2f75a87",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-k9.webp",
+      "status": "byte_identical",
+      "bytes": 1018,
+      "sha256": "f27fffd2f86a41e7733b91fc33d81fc01a27b2b95623de07eb18aa2bc47c437d",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/3i-d5-2025-08-poster.webp",
+      "status": "byte_identical",
+      "bytes": 1160,
+      "sha256": "1c741211d8e9bc61b133708a54171f6452dc4bb2106e330e1bd50c567b4d025d",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-difflambda-k23.webp",
+      "status": "byte_identical",
+      "bytes": 19978,
+      "sha256": "a7462c030062f4cd0f903686679a0799540ec02b90d3374c35405fe408f53216",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-poster.webp",
+      "status": "byte_identical",
+      "bytes": 15798,
+      "sha256": "6fee2afc85f2703faf8114218e4975d95e54be33bcebe04d32401e79609e3821",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-raw-k23-minus-k14.webp",
+      "status": "byte_identical",
+      "bytes": 27526,
+      "sha256": "07909a13fbfa32c48e86f375c4625beed2eb50ef92f58d8c3f3755002abb2bc4",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-visit0.webp",
+      "status": "byte_identical",
+      "bytes": 15798,
+      "sha256": "6fee2afc85f2703faf8114218e4975d95e54be33bcebe04d32401e79609e3821",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-visit1.webp",
+      "status": "byte_identical",
+      "bytes": 15282,
+      "sha256": "7ee8c0614cbf557f38b96cb1af04a757751f75551b3e81b3f9c606bb229d95f0",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-visit2.webp",
+      "status": "byte_identical",
+      "bytes": 16194,
+      "sha256": "f57dce90340435c092877ceb23f6d5d742b80c2b0ca58423a10d051b299ce714",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-visit3.webp",
+      "status": "byte_identical",
+      "bytes": 15870,
+      "sha256": "3b9a0f5ee2fda876651772d118571a15afae0fe93c92efb819d4ab3f34c08073",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-visit4.webp",
+      "status": "byte_identical",
+      "bytes": 15644,
+      "sha256": "6edaafcb020534c39abe2741a4bfaf3a3832e556d92f8fa34f0705397a7a5d6a",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-visit5.webp",
+      "status": "byte_identical",
+      "bytes": 15164,
+      "sha256": "1818977fa6cf99b63f428e505be6538e96082ea852e92b2d71e80bff95da0f53",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/barnard-d4-visit6.webp",
+      "status": "byte_identical",
+      "bytes": 16816,
+      "sha256": "58e03ca07e3c04fcf2a947a45ade34c0cd53833cf478ba28291e8cd9d3f8e085",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/eps-indi-b-d6-poster.webp",
+      "status": "byte_identical",
+      "bytes": 13734,
+      "sha256": "4e34e3b0e47205e2684c8b0fe062b44ffe2f12064d8f6111217183553d2289d7",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/landing-media.json",
+      "status": "volatile_only",
+      "bytes_before": 10673,
+      "bytes_after": 10673,
+      "sha256_before": "be226c722c47b976c5b0b5ec0bfd89f1a6d35904a2bc095d04a3a9fa535026ff",
+      "sha256_after": "b8b2cc49902f59dfafa642af569c763531d038840af4b9ce96936b3139c4389c",
+      "diffs": [
+        {
+          "path": "generated",
+          "before": "2026-11-15T14:00Z",
+          "after": "2026-12-06T01:39Z",
+          "volatile": true
+        }
+      ]
+    },
+    {
+      "path": "apps/web/static/media/landing/r-dra-d6-poster.webp",
+      "status": "byte_identical",
+      "bytes": 10918,
+      "sha256": "f008c3e3a30d3bd07b3b897c43ca715d7892e2936943660e9f8fe34e01c93ddf",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/rw-aur-d6-poster.webp",
+      "status": "byte_identical",
+      "bytes": 17538,
+      "sha256": "a11506a4f2339ab598055c9bee9b430b6bdf62c621e33d750e9addc1eefe12cd",
+      "diffs": []
+    },
+    {
+      "path": "apps/web/static/media/landing/wise-0855-d6-poster.webp",
+      "status": "byte_identical",
+      "bytes": 18848,
+      "sha256": "cbcd1caeb7cd2069b8b53e4b3f038cf8f77b51b28effb479186a5fcf212c002f",
+      "diffs": []
+    }
+  ]
+}
