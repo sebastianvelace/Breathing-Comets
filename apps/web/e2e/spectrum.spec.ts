@@ -22,4 +22,15 @@ test("a real sky click streams at least fifty forced-ePSF points", async ({
       { timeout: 90000 },
     )
     .toBeGreaterThanOrEqual(50);
+  await expect(page.getByTestId("spectrum-export")).toBeVisible();
+  const [ecsvDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByTestId("export-ecsv").click(),
+  ]);
+  expect(ecsvDownload.suggestedFilename()).toMatch(/-spectrum\.ecsv$/);
+  const [votDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByTestId("export-votable").click(),
+  ]);
+  expect(votDownload.suggestedFilename()).toMatch(/-spectrum\.vot$/);
 });

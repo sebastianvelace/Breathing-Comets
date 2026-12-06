@@ -28,6 +28,8 @@
   import Timeline from "./Timeline.svelte";
   import ModeSwitch from "./ModeSwitch.svelte";
   import FieldNotes from "./FieldNotes.svelte";
+  import SpectrumExportActions from "./SpectrumExportActions.svelte";
+  import type { SpectrumExportProvenance } from "#lib/data/spectrumExport.js";
   import SpectrumPlot from "./SpectrumPlot.svelte";
   import AladinView from "./AladinView.svelte";
   import Inspector from "./Inspector.svelte";
@@ -72,6 +74,9 @@
     livePoints = $state.raw<SpectrumPoint[]>([]),
     spectrumStatus = $state(""),
     spectrumDetail = $state(""),
+    spectrumDataVersion = $state(""),
+    spectrumDate = $state(""),
+    spectrumCoords = $state<[number, number] | undefined>(undefined),
     spectrumSection = $state<HTMLElement | undefined>(),
     movingLink = $state<{ href: string; label: string } | null>(null);
   let remoteName = $state(""),
@@ -771,6 +776,9 @@
     const status = (text: string) => { spectrumStatus = note ? text + ' · ' + note : text; };
     livePoints = [];
     spectrumDetail = "";
+    spectrumDataVersion = "";
+    spectrumDate = new Date().toISOString();
+    spectrumCoords = [position.ra, position.dec];
     status(m.getting_spectrum());
     const points: SpectrumPoint[] = [];
     let rejected = 0,
@@ -793,6 +801,7 @@
         { signal: abort.signal },
       );
       if (!response.ok || !response.body) throw Error();
+      spectrumDataVersion = response.headers.get("X-SPX-Data-Version") ?? "";
       const reader = response.body
         .pipeThrough(new TextDecoderStream())
         .getReader();
@@ -807,10 +816,14 @@
         ) {
           points.push({
             lam: item.lam_um,
+            bw: item.bw_um,
             f: item.flux_mjy,
             e: item.err_mjy,
             sat: item.sat,
             mjd: item.mjd,
+            obs_id: item.obs_id,
+            det: item.det,
+            s3_key: item.s3_key,
           });
         } else if (item.error) {
           rejected++;
@@ -1119,6 +1132,21 @@
             {#if livePoints.length}<SpectrumPlot
                 points={livePoints}
                 label={m.live_spectrum()}
+              /><SpectrumExportActions
+                points={livePoints}
+                provenance={{
+                  target: manifest?.name || remoteName || undefined,
+                  ra: spectrumCoords?.[0] ?? selected[0],
+                  dec: spectrumCoords?.[1] ?? selected[1],
+                  track: manifest?.track,
+                  t0: view.t0,
+                  t1: view.t1,
+                  det: view.det,
+                  fov: manifest?.fov_deg,
+                  method: "forced_epsf",
+                  dataVersion: spectrumDataVersion || undefined,
+                  date: spectrumDate || undefined,
+                } satisfies SpectrumExportProvenance}
               />{/if}
           </section>{/if}
       {/if}
@@ -1152,6 +1180,19 @@
         points={livePoints}
         status={spectrumDetail ? `${spectrumStatus} · ${spectrumDetail}` : spectrumStatus}
         {apiBase}
+        provenance={{
+          target: manifest?.name || remoteName || undefined,
+          ra: spectrumCoords?.[0] ?? selected?.[0],
+          dec: spectrumCoords?.[1] ?? selected?.[1],
+          track: manifest?.track,
+          t0: view.t0,
+          t1: view.t1,
+          det: view.det,
+          fov: manifest?.fov_deg,
+          method: "forced_epsf",
+          dataVersion: spectrumDataVersion || undefined,
+          date: spectrumDate || undefined,
+        } satisfies SpectrumExportProvenance}
       />
     {:else if !embed && manifest}<!-- On phones the notes sit under the plate: show them only once the plate has its final height, or they jump down when the timeline mounts. -->
       <div class="notes-slot" class:pending={!base?.frames.length}>

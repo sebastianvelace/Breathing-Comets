@@ -4,6 +4,8 @@
   import { worldToPixel, fmtSci } from "#lib/data/coordinates.js";
   import flagDefinitions from "../../../static/data/display_flags.json";
   import SpectrumPlot from "./SpectrumPlot.svelte";
+  import SpectrumExportActions from "./SpectrumExportActions.svelte";
+  import type { SpectrumExportProvenance } from "#lib/data/spectrumExport.js";
   let {
     stack,
     index,
@@ -11,6 +13,7 @@
     points,
     status,
     apiBase,
+    provenance = {},
   }: {
     stack?: Stack;
     index: number;
@@ -18,6 +21,7 @@
     points: SpectrumPoint[];
     status: string;
     apiBase: string;
+    provenance?: SpectrumExportProvenance;
   } = $props();
   const metadata = $derived(stack?.header.frames[index]);
   const sample = $derived.by(() => {
@@ -62,7 +66,7 @@
   <p class="eyebrow mono">{m.inspector()}</p>
   <h2>{m.live_spectrum()}</h2>
   <p role="status" class="hint">{status || m.spectrum_pending()}</p>
-  {#if points.length}<SpectrumPlot {points} label={m.live_spectrum()} />{/if}
+  {#if points.length}<SpectrumPlot {points} label={m.live_spectrum()} /><SpectrumExportActions {points} {provenance} />{/if}
   {#if selected}
     <p class="coordinates mono">ICRS {selected[0].toFixed(6)}, {selected[1].toFixed(6)}</p>
   {/if}

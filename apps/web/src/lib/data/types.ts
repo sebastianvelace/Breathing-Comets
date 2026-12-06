@@ -69,8 +69,12 @@ export type Manifest = {
 };
 export type SpectrumPoint = {
   lam: number;
+  bw?: number | null;
   f: number;
   e: number;
   sat?: boolean;
-  mjd?: number;
+  mjd?: number | null;
+  obs_id?: string;
+  det?: number | null;
+  s3_key?: string;
 };

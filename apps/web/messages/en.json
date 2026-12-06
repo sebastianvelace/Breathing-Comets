@@ -480,5 +480,6 @@
   "track_no_coverage": "No SPHEREx exposures cover {name} in the indexed mission period.",
   "track_windows_error": "Could not look up coverage windows for {name}.",
   "guide_moving_title": "Moving object",
-  "guide_moving_body": "Centered frame by frame on the JPL Horizons ephemeris for this ≤ 45-day window. Switch windows or detectors above to follow it across the mission."
+  "guide_moving_body": "Centered frame by frame on the JPL Horizons ephemeris for this ≤ 45-day window. Switch windows or detectors above to follow it across the mission.",
+  "download_spectrum": "Export spectrum"
 }

@@ -6,6 +6,7 @@
   onMount(() => {mounted = true;});
   import Plate from "#lib/components/landing/Plate.svelte";
   import SpectrumPlot from "#lib/components/SpectrumPlot.svelte";
+  import SpectrumExportActions from "#lib/components/SpectrumExportActions.svelte";
   import { classLabel, statusLabel, validationCheckLabel, type CometStatus } from "#lib/data/comets.js";
   import { fmtSciUnicode } from "#lib/data/format.js";
   import { getLocale, localizeHref } from "#lib/paraglide/runtime.js";
@@ -127,12 +128,32 @@
     <p class="muted">{m.cd_spectrum_d5_note()}</p>
     <div class="spectrum" data-testid="detail-spectrum" data-points={spectra.d5.length}>
       <SpectrumPlot points={spectra.d5} label={`${d.name} · ${epoch.id} · D5`} />
+      <SpectrumExportActions
+        points={spectra.d5}
+        provenance={{
+          target: `${d.name}-${epoch.id}-D5`,
+          track: d.track,
+          det: 5,
+          method: "comet_d5_skysub_3px",
+          date: d.generated,
+        }}
+      />
     </div>
     {#if spectra.d6}
       <h2>{m.cd_spectrum_d6()}</h2>
       <p class="muted">{m.cd_spectrum_d6_note()}</p>
       <div class="spectrum" data-testid="detail-spectrum-co" data-points={spectra.d6.length}>
         <SpectrumPlot points={spectra.d6} label={`${d.name} · ${epoch.id} · D6`} />
+        <SpectrumExportActions
+          points={spectra.d6}
+          provenance={{
+            target: `${d.name}-${epoch.id}-D6`,
+            track: d.track,
+            det: 6,
+            method: "comet_d6_co_window",
+            date: d.generated,
+          }}
+        />
       </div>
     {/if}
   </section>

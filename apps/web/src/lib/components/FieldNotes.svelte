@@ -3,6 +3,7 @@
   import { noteText } from "#lib/data/notes.js";
   import type { Manifest, SpectrumPoint } from "#lib/data/types.js";
   import SpectrumPlot from "./SpectrumPlot.svelte";
+  import SpectrumExportActions from "./SpectrumExportActions.svelte";
   let {
     manifest,
     spectrum,
@@ -72,6 +73,18 @@
   {#if spectrum.length}<section class="spectrum">
       <h3>{m.reference_spectrum()}</h3>
       <SpectrumPlot points={spectrum} label={m.reference_spectrum()} />
+      <SpectrumExportActions
+        points={spectrum}
+        provenance={{
+          target: manifest.name,
+          ra: manifest.ra,
+          dec: manifest.dec,
+          track: manifest.track,
+          det: manifest.default_det,
+          fov: manifest.fov_deg,
+          method: "reference_spectrum",
+        }}
+      />
       <p class="caveat">{m.reference_caption()}</p>
     </section>{/if}
 </aside>

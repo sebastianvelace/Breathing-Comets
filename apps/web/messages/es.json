@@ -480,5 +480,6 @@
   "track_no_coverage": "Ninguna exposición de SPHEREx cubre a {name} en el período indexado.",
   "track_windows_error": "No se pudieron consultar las ventanas de cobertura para {name}.",
   "guide_moving_title": "Objeto móvil",
-  "guide_moving_body": "Centrado cuadro a cuadro con la efeméride de JPL Horizons en esta ventana de ≤ 45 días. Cambia de ventana o detector arriba para seguirlo a lo largo de la misión."
+  "guide_moving_body": "Centrado cuadro a cuadro con la efeméride de JPL Horizons en esta ventana de ≤ 45 días. Cambia de ventana o detector arriba para seguirlo a lo largo de la misión.",
+  "download_spectrum": "Exportar espectro"
 }
