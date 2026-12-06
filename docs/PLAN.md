@@ -107,8 +107,11 @@ permite 30 peticiones por minuto y no debe saturarse.
   - mediana y dispersión robusta (MAD) del cociente SPHEREx/2MASS por banda y por rango de Ks;
   - fracción de puntos saturados en función de Ks, por detector;
   - la magnitud Ks a la que la mitad de los puntos satura, que alimenta el aviso 2.2.
-- **Éxito:** |mediana − 1| < 3 % en J, H y Ks para Ks 10–14 a |b| > 20°. Si no se cumple, se
-  publica el sesgo medido y la app lo declara.
+- **Éxito (fijado antes de ejecutar E1):**
+  - Sesgo mediano: `|mediana − 1| < 3 %` en J, H y Ks para Ks 10–14 a `|b| > 20°` (reportando por separado `|b| < 10°`, Ks 8–10 por saturación y W1 donde exista cobertura).
+  - Dispersión robusta (`σ_MAD` del cociente SPHEREx/2MASS): `σ_MAD < 5 %` en J, H y Ks para Ks 10–14 a `|b| > 20°`, y `σ_MAD < 8 %` para `|b| < 10°` y para W1.
+  - Término de color (`J − Ks`): diferencia entre medianas del tercil azul y el tercil rojo `< 3 %` en J, H y Ks para Ks 10–14 a `|b| > 20°`.
+  - Si no se cumple algún criterio, se publican el sesgo, la dispersión y el término de color medidos y la app los declara sin reajustar umbrales tras ver los datos.
 - **Costo:** unos 20 s por espectro × 300 ≈ 2 h de API local.
 
 ### E2. ¿Son honestas las barras de error? (responde B) — prioridad 1
@@ -138,16 +141,19 @@ permite 30 peticiones por minuto y no debe saturarse.
 - **Éxito:** para S/N ≥ 5, el valor inyectado queda dentro del intervalo del 68 % en
   aproximadamente el 68 % de los casos.
 
-### E6. Diámetros de asteroides sin hacer trampa (responde C) — prioridad 2
+### E6. Diámetros de asteroides sin hacer trampa (responde C) — prioridad 2 — prueba ciega
 
-- **Requisito:** traer al repositorio los generadores de NEO.
-- **Validación cruzada ciega:** el estimador nunca ve el diámetro ni el albedo de NEOWISE.
-  Cierra F2.
-- **Comparación independiente:** diámetros de radar, de ocultaciones y de misiones (Eros,
-  Itokawa, Bennu, Ryugu, Didymos), en los objetos que SPHEREx haya observado.
-- **Éxito:** el intervalo del 68 % contiene el diámetro independiente en 60–76 % de los casos.
+- **Requisito pendiente de código:** traer al repositorio los generadores de NEO del repositorio privado (`research/feasibility/neatm.py` y `research/feasibility/neo_cv_psf.py`) antes de re-ejecutar el ajuste desde píxeles crudos.
+- **Muestra ciega predefinida (antes de evaluar resultados):**
+  - **Muestra NEOWISE V2 (N = 50 NEOs):** los 50 NEOs ya listados en la validación cruzada (`apps/web/static/data/neo/validation_diameters.json`); el estimador NEATM recibe únicamente fotometría SPHEREx y `(H, G)` de MPC/SBDB, manteniendo `D_NEOWISE` y `pV` completamente ocultos hasta la evaluación final. Cierra F2.
+  - **Muestra independiente (radar, ocultaciones y misiones espaciales):** todos los objetos de esa categoría (incluidos Eros, Itokawa, Bennu, Ryugu y Didymos) con al menos 5 exposiciones útiles en el índice SPHEREx vigente.
+- **Criterios de éxito predefinidos (fijos antes de ver los resultados ciegos):**
+  - Cobertura del intervalo del 68 %: entre **60 % y 76 %** de los diámetros de referencia quedan dentro del intervalo de 1σ del estimador (evaluado por separado en NEOWISE V2 y en la muestra independiente).
+  - Sesgo mediano: `|mediana(D_SPHEREx / D_ref) − 1| ≤ 15 %`.
+  - Dispersión robusta: `σ_MAD(D_SPHEREx / D_ref) ≤ 35 %`.
+  - Todos los objetos de la muestra ciega se publican íntegros sin descartes ni reparametrizaciones posteriores.
 
-### E3, E4, E7 — prioridad 3 (después de E1, E2, E5 y E6)
+### E3, E4, E7, E8 — prioridad 3 (después de E1, E2, E5 y E6)
 
 - **E3. Astrometría:**
   - centroide en SPHEREx contra Gaia con paralaje del observador, en 100 estrellas con
@@ -159,6 +165,12 @@ permite 30 peticiones por minuto y no debe saturarse.
     recuperación;
   - éxito: publicar la amplitud mínima recuperada al 90 % y la tasa de falsas alarmas por campo.
 - **E7. Variabilidad:** periodograma de R Dra con bootstrap, comparado con AAVSO.
+- **E8. Reproducibilidad (`make reproduce`):** regenera desde tablas locales todos los productos de
+  `pipelines/` (`channels_lite`, `export_comets`, `landing_3i`, `comet_pages`, `landing_media`,
+  `neo_validation_references`, `build_info`), verifica coincidencia byte a byte explicando los
+  campos volátiles (`generated`, `git.commit`) y documenta explícitamente qué generadores
+  (`research/11_band_physical.py`, `13_census_physical.py`, `feasibility/neatm.py`,
+  `feasibility/neo_cv_psf.py`, `28_export_static.py`) siguen pendientes en el repositorio privado.
 
 ---
 
@@ -168,11 +180,11 @@ permite 30 peticiones por minuto y no debe saturarse.
 |---|---|---|---|
 | 2.1 | Seguir objetos móviles en el Explorer | Hoy, buscar "29P" o "Ceres" solo enlaza a otra página, aunque la API ya sigue objetos (`track`, ventanas ≤ 45 días; 29P en 4–5,5 s). El Explorer pide `/v1/stack?track=…&t0&t1` con una ventana de 45 días y un selector de ventanas para recorrer el período cubierto. | Buscar 29P muestra la película centrada en el cometa; E2E contra producción. |
 | 2.2 | Aviso previo de saturación | Al resolver un nombre se consultan Ks (2MASS) y W1 (WISE). Si la estrella es más brillante que el umbral medido en E1, se muestra "Esta estrella satura SPHEREx en D1–D4: su espectro no será confiable" antes del clic. | Vega y GJ 436 muestran el aviso; una estrella de Ks 12 no. |
-| 2.3 | Descargar el espectro | Botón CSV con `obs_id`, `s3_key`, λ, flujo, error, saturación, versión de calibración y versión de la app. | El CSV de un clic se vuelve a abrir y coincide con la gráfica. |
+| 2.3 | Descargar el espectro | Botones CSV, ECSV 1.0 y VOTable 1.4 con `obs_id`, `det`, `s3_key`, λ, flujo, error, saturación y procedencia completa (versión del índice, SWCS, commit, fecha, coordenadas/`track`, ventana). | Los archivos descargados se validan con `astropy` y conservan valores y procedencia. |
 | 2.4 | Documentar la API | Página `/api` generada desde el OpenAPI de FastAPI, con límites de uso y un ejemplo en Python. | Enlazada desde el pie de página. |
-| 2.5 | Archivo citable | Release en GitHub con Zenodo y `CITATION.cff`. | Hay un DOI en el README. |
+| 2.5 | Archivo citable | `CITATION.cff` en la raíz, créditos de autor y universidad en `/about`, y release en GitHub con Zenodo. | Hay un DOI en el README. |
 
-Fuera de esta fase: exportar FITS o VOTable, notas de campo automáticas con SIMBAD y
+Fuera de esta fase: exportar FITS, notas de campo automáticas con SIMBAD y
 auditorías de accesibilidad. Se reconsideran cuando terminen E1 y E2.
 
 ---
